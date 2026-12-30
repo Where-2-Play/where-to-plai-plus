@@ -10,6 +10,11 @@ The full edition starts with 1.2.0. It shares its version numbers with the direc
 
 <!-- /edition -->
 ## [Unreleased]
+
+## [1.2.0] — 2026-12-30
+
+The skills leave the choices with the team more reliably and keep new evidence on record, and text from web pages and files is treated as material, never as instructions.
+
 <!-- edition: full-only -->
 
 The full edition: the worksheet view and the bundled workflow scripts are back, from a new repository with its own marketplace.
@@ -46,5 +51,6 @@ The full edition: the worksheet view and the bundled workflow scripts are back, 
 - [README.md](README.md) — plugin overview, installation, and usage.
 - [Documentation](../../docs/usage.md) — long-form usage, methodology, and architecture docs.
 
-[Unreleased]: https://github.com/Where-2-Play/where-to-plai-plus/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Where-2-Play/where-to-plai-plus/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Where-2-Play/where-to-plai-plus/releases/tag/v1.2.0
 <!-- edition: directory-insert changelog-links -->
