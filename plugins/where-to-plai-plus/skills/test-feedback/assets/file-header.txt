@@ -1,0 +1,21 @@
+WHERE TO PLAI — TEST FEEDBACK
+==============================
+
+Notes on the Where to PlAI plugin itself (its steps, skills and helpers),
+written while you work. This file is not part of your Navigator content.
+
+Plugin:  <name> <version> (full edition)
+Surface: <where Claude is running, if known>
+Model:   <the Claude model in use when the file was started, if known>
+Started: <date>
+
+What is in it: what the plugin did, what you said about it, and what
+worked or didn't. What is not in it: names of people, your company, your
+products or customers, numbers from your research, links, or the content
+of your worksheets. Those are left out or replaced before anything is
+written.
+
+Nothing here is sent anywhere by the plugin. Read it, change or delete
+anything you like, and email it to info@wheretoplay.co whenever you want.
+Thank you for helping us improve the plugin.
+

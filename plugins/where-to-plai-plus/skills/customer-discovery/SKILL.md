@@ -26,7 +26,7 @@ Workflow({
 })
 ```
 
-Pass a real object for `args`; optional: `application`, `customer`. It returns the personas, the full interviews and the synthesis; then go on with *After it reports*. If the workflow fails, run steps 2–4 with subagents instead. Without `Workflow`, run steps 1–4.
+Pass a real object for `args`; optional: `application`, `customer`. It returns the personas, the full interviews and the synthesis; then go on with *After it reports*. If it returns an `error` (no personas could be derived), ask the team for what is missing (a clearer opportunity, ideally the application, customer and claimed value) and run it again; don't write a draft. If the workflow fails, run steps 2–4 with subagents instead. Without `Workflow`, run steps 1–4.
 
 <!-- /edition -->
 1. **Collect the inputs** (`opportunity`, and where known `application`, `customer`, `value_prop`) from the team's request and the worksheets.

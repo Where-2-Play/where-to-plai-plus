@@ -25,13 +25,14 @@ In Claude Code, install it with:
 Then turn on automatic updates. Claude Code leaves them off for marketplaces outside Anthropic's
 directory. Run `/plugin`, open **Marketplaces**, select `where-to-play` and turn on auto-update.
 In the Claude app, add the marketplace at **Customize → Plugins → Add → Add marketplace**;
-marketplaces added there update automatically and also reach Claude Code in the browser
-(claude.ai/code). The worksheet view and the bundled workflows need Claude Code (terminal, IDE,
-the desktop app's **Code** tab or the browser); the chat runs the skills only. See
+the plugin is saved to your account and also reaches Claude Code sessions signed in to it. In the
+desktop app, connect your project folder with **Project or folder → Add folder**, so the workspace
+lives there. The worksheet view and the bundled workflows need Claude Code (terminal, IDE, the
+desktop app's **Code** tab or the browser). See
 [where what runs](../plugins/where-to-plai-plus/README.md#where-what-runs).
 
-A lighter edition, without the worksheet view and the bundled workflows, has been submitted to
-Anthropic's official plugin directory and should be listed there soon.
+A lighter edition, without the worksheet view, the bundled workflows and test feedback, has been
+submitted to Anthropic's official plugin directory and should be listed there soon.
 
 <!-- /edition -->
 <!-- edition: directory-only
@@ -305,11 +306,11 @@ A confirmed *or* refuted assumption is progress either way. "Not attractive anym
 valuable update — learning it now, before more sweat, tears and money, is a win.
 
 <!-- edition: directory-only
-## Worksheet view — temporarily removed
+## Worksheet view — in the full edition
 
-Anthropic's plugin directory currently doesn't accept the files the worksheet view needs (its Python
-renderer, templates, styles and fonts), so we took it out for now. It rendered the filled worksheets as
-web pages in the look of the Where-to-Play web app. We're working on bringing it back.
+The worksheet view renders the filled worksheets as web pages in the look of the Where-to-Play web app.
+It needs a Python script, which Anthropic's plugin directory doesn't accept from community plugins, so
+it is part of the full edition, [Where-2-Play/where-to-plai-plus](https://github.com/Where-2-Play/where-to-plai-plus).
 
 /edition -->
 <!-- edition: full-only -->
@@ -332,7 +333,19 @@ The skill never writes back to the worksheets, so the `.md` files stay the **sin
 truth** and your team stays in the loop. Unfilled fields show as the app's faint placeholders, not
 as guesses. Worksheet 1 shows the full application → segment → sub-segment tree with each leaf's
 status; Worksheet 3 shows the Primary once. The renderer needs Python 3.9 or newer and nothing
-else: it uses only Python's standard library.
+else: it uses only Python's standard library. Python is optional: without it, everything except the worksheet view works as usual. Where to get it: [plugin README, Requirements](../plugins/where-to-plai-plus/README.md#python-for-the-worksheet-view-optional).
+
+## Test feedback — telling the authors what you noticed
+
+If you are testing the plugin, you don't need to keep notes yourself. Say what you notice as you go, in plain words ("that's not how the method works", "I didn't understand this step", "this part was great"), and the `test-feedback` skill notes it in `where-to-play/test-feedback.txt` with where it happened. At the end of a session:
+
+```
+/where-to-plai-plus:test-feedback report      # a short summary of the session
+/where-to-plai-plus:test-feedback interview   # a few questions, one at a time
+/where-to-plai-plus:test-feedback show        # where the file is and how to send it
+```
+
+The file is plain text and anonymised before anything is written; nothing is sent. Email it to info@wheretoplay.co when you're ready.
 
 <!-- /edition -->
 ## Team collaboration through shared git files

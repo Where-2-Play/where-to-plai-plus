@@ -1,3 +1,3 @@
-> **Temporarily removed.** Anthropic's plugin directory currently doesn't accept two parts of earlier versions from community plugins, so we took them out while we work on bringing them back:
-> - **Worksheet view** — rendered the filled worksheets as web pages in the look of the Where-to-Play web app. It needs a Python renderer, templates, styles and fonts, which the directory doesn't accept.
-> - **Pre-built workflow scripts** — ran market research, the advisory board and the synthetic customer interviews as multi-agent workflows. These three functions remain: each skill now carries the same steps as a Markdown run plan, and Claude carries them out with subagents.
+> **Not in this edition.** Two parts need scripts, which Anthropic's plugin directory doesn't accept from community plugins, so they are in the full edition, [Where-2-Play/where-to-plai-plus](https://github.com/Where-2-Play/where-to-plai-plus):
+> - **Worksheet view** — the filled worksheets as web pages in the look of the Where-to-Play web app.
+> - **Bundled workflow scripts** — market research, the advisory board and the synthetic customer interviews as fixed multi-agent workflows. The three functions are here too: each skill carries the same steps as a Markdown run plan, and Claude carries them out with subagents.

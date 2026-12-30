@@ -14,7 +14,7 @@ sit at two levels:
   single plugin whose `source` is `./plugins/where-to-plai-plus`. This is what `/plugin marketplace add
   Where-2-Play/where-to-plai-plus` reads.
 - **Plugin — `plugins/where-to-plai-plus/.claude-plugin/plugin.json`.** The plugin manifest: name
-  `where-to-plai-plus`, version `1.1.1`, license `CC-BY-NC-SA-4.0`, © Sharon Tal & Marc Gruber.
+  `where-to-plai-plus`, version `1.2.0`, license `CC-BY-NC-SA-4.0`, © Sharon Tal & Marc Gruber.
 
 The important structural choice is that the plugin lives in the **`plugins/where-to-plai-plus/` subfolder, not
 at the repo root**. Only that subfolder is the plugin `source`, so **only it enters the install cache**
@@ -49,8 +49,8 @@ where-to-plai-plus/              (repo root — github.com/Where-2-Play/where-to
     └── where-to-plai-plus/      ← the installable plugin (this subfolder is the cache)
         ├── .claude-plugin/plugin.json
         ├── README.md · CHANGELOG.md · LICENSE · NOTICE.md · PRIVACY.md
-        ├── licenses/            licenses of the bundled renderer libraries, fonts and styles
-        ├── skills/              9 skills (3 with a run plan in references/; worksheet-view with its renderer/)
+        ├── licenses/            licenses of the bundled fonts (Open Sans) and styles (Bootstrap)
+        ├── skills/              10 skills (3 with a run plan in references/; worksheet-view with its renderer/)
         ├── agents/              9 agents
         ├── workflows/           3 wf-*.js workflow scripts + README
         └── assets/templates/    worksheet templates + workspace CLAUDE.md scaffolded into a project
@@ -80,9 +80,9 @@ auto-discovery** from their directories:
 - **`skills/`** — one subfolder per skill, each with a `SKILL.md` (plus optional `references/` and
   bundled files, e.g. `worksheet-view/renderer/`). The `SKILL.md` frontmatter `description` is what makes
   a skill **auto-activating**: describe intent in plain language ("score this opportunity") and Claude Code
-  matches it, so users don't have to memorize the `/where-to-plai-plus:*` commands. **9 skills** ship — the
+  matches it, so users don't have to memorize the `/where-to-plai-plus:*` commands. **10 skills** ship — the
   `where-to-play` guide, one per worksheet (`opportunity-set`, `attractiveness-map`, `agile-focus`), plus
-  `market-research`, `revisit`, `advisory-board`, `customer-discovery` and `worksheet-view`.
+  `market-research`, `revisit`, `advisory-board`, `customer-discovery`, `worksheet-view` and `test-feedback`.
 <!-- /edition -->
 - **`agents/`** — one Markdown file per subagent, discovered by filename. **9 agents** ship: 5 working
   (`opportunity-discovery`, `market-research`, `score-examiner`, and the experimental `persona-optimist`, `persona-skeptic`)
@@ -166,7 +166,7 @@ the factor, not by whether `Workflow` is available.
 <!-- edition: full-only -->
 | Component | Runs on any Agent Skills surface | Needs more |
 |---|---|---|
-| Skills (9) | ✅ | |
+| Skills (10) | ✅ | |
 | Agents (9) | ✅ | |
 | Run plans (3) | ✅ step by step | parallel, independent runs need subagents |
 | Built-in deep research (Tier 2) | | ✅ a surface that offers it (Claude Code does) |
@@ -214,7 +214,7 @@ cornerstone questions and gathers evidence; **the team makes every real decision
 - [skills.md](skills.md) — the eight skills and how they orchestrate a session
 /edition -->
 <!-- edition: full-only -->
-- [skills.md](skills.md) — the nine skills and how they orchestrate a session
+- [skills.md](skills.md) — the ten skills and how they orchestrate a session
 - [workflows.md](workflows.md) — the bundled workflow scripts
 <!-- /edition -->
 - [agents.md](agents.md) — the working agents and the experimental advisory board

@@ -58,7 +58,11 @@ From the project's `where-to-play/` folder (tolerate missing files — that tab 
    python3 "<skill-dir>/renderer/render.py" where-to-play/wtp-data.json where-to-play/navigator
    ```
 
-   On Windows, use `py` instead of `python3`. This writes
+   On Windows, use `py` instead of `python3`. If neither is found, or the renderer reports an
+   older Python: don't install anything yourself (no pip, uv, Homebrew or other installers). Tell
+   the team in plain words that the worksheet view needs Python 3.9 or newer, point them to the
+   plugin README (*Requirements*) for where to get it, and go on; everything else in the plugin
+   works without Python. This writes
    `where-to-play/navigator/{overview,ws1,ws2,ws3}.html` and copies in the style, font and image
    folders. Change nothing in `renderer/` — `render.py` already carries
    the real app's markup, classes and band/score→class logic.

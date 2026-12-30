@@ -1,0 +1,1 @@
+- **Notes on the plugin itself.** When the team says something about how the Where to PlAI plugin behaves (a step it got wrong, something confusing, a wish, praise), note it with the where-to-plai-plus test-feedback skill in `where-to-play/test-feedback.txt` and confirm in one line. That file is anonymised, never sent anywhere, and the team can forward it to info@wheretoplay.co.

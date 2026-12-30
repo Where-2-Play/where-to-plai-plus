@@ -52,9 +52,9 @@ For a team project, the marketplace and the plugin can be set in the project's `
 }
 ```
 
-**Claude app (chat, and Claude Code in the browser)**
+**Claude app (desktop, web, mobile)**
 
-Open **Customize → Plugins**, choose **Add → Add marketplace**, enter `Where-2-Play/where-to-plai-plus` and install **where-to-plai-plus**. Marketplaces added there update automatically and are also available in Claude Code in the browser (claude.ai/code). The worksheet view and the bundled workflows need Claude Code, whether in the terminal, an IDE, the **Code** tab of the desktop app or the browser; in the chat the skills run the same steps from the run plans. Details: [where what runs](plugins/where-to-plai-plus/README.md#where-what-runs).
+Open **Customize → Plugins**, choose **Add → Add marketplace**, enter `Where-2-Play/where-to-plai-plus` and install **where-to-plai-plus**. The plugin is saved to your Claude account, so it is also available in Claude Code sessions signed in to that account. To get a new version, open the marketplace's menu and choose **Check for updates**. In the desktop app, connect your project folder with **Project or folder → Add folder** under the message box: the workspace then lives in that folder, and the guide, the worksheets and the helpers work there. The worksheet view and the bundled workflows need Claude Code, whether in the terminal, an IDE, the **Code** tab of the desktop app or the browser. Details: [where what runs](plugins/where-to-plai-plus/README.md#where-what-runs).
 
 Or test locally without installing:
 
@@ -64,6 +64,8 @@ claude --plugin-dir /path/to/where-to-plai-plus/plugins/where-to-plai-plus
 
 ## Two editions
 
+**Why two?** Anthropic's official plugin directory makes installing easy (one click, automatic updates), but its rules for community plugins are stricter than what Claude Code itself allows: plugins there may contain only Markdown, JSON and images, no scripts. Two features that make the work more convenient need scripts, so they can't be part of the directory edition: the **worksheet view**, which turns your filled worksheets into web pages in the look of the Where-to-Play web app, and the **bundled workflow scripts**, which run market research, the advisory board and the synthetic interviews as fixed, reproducible multi-agent workflows. A third part is only for people testing the plugin: **test feedback**, which keeps anonymised notes on the plugin for its authors. This repository is the edition with everything; the directory edition is the same plugin without these three parts.
+
 | | Full edition (this repo) | Directory edition |
 |---|---|---|
 | Where | marketplace `where-to-play`, [Where-2-Play/where-to-plai-plus](https://github.com/Where-2-Play/where-to-plai-plus) | Anthropic's official plugin directory (submitted, should be listed soon); source [Where-2-Play/where-to-plai](https://github.com/Where-2-Play/where-to-plai) |
@@ -71,8 +73,9 @@ claude --plugin-dir /path/to/where-to-plai-plus/plugins/where-to-plai-plus
 | Install and updates | add the marketplace once; turn on auto-update | one click from the directory; updates automatically |
 | Worksheet view (web pages) | yes | no |
 | Market research, advisory board, customer interviews | bundled workflow scripts in Claude Code; run plans with subagents elsewhere | run plans with subagents |
+| Test feedback for the authors (`test-feedback`) | yes | no |
 
-The directory accepts only Markdown, JSON and images from community plugins, so its edition leaves out the worksheet view's Python renderer and the workflow scripts. Both editions are built from this repository and carry the same version numbers; the directory edition is generated from it (see [docs/development.md](docs/development.md)). They have different plugin names, so they can be installed side by side, though one is enough.
+Both editions are built from this repository and carry the same version numbers; the directory edition is generated from it (see [docs/development.md](docs/development.md)). They have different plugin names, so they can be installed side by side, though one is enough.
 
 ## Usage
 
@@ -82,14 +85,14 @@ Start the guide, which sets up a `where-to-play/` workspace (plus a short worksp
 /where-to-plai-plus:where-to-play
 ```
 
-From there you work the three worksheets — Market Opportunity Set, Attractiveness Map, and Agile Focus Strategy — plus the supporting market-research, revisit, advisory-board, customer-discovery and worksheet-view commands. The skills are also **auto-activating**: describe your intent in plain language and Claude Code selects the matching step. See [docs/usage.md](docs/usage.md) for the walkthrough and the [plugin README](plugins/where-to-plai-plus/README.md) for the full command list.
+From there you work the three worksheets — Market Opportunity Set, Attractiveness Map, and Agile Focus Strategy — plus the supporting market-research, revisit, advisory-board, customer-discovery and worksheet-view commands. Testing the plugin? Whatever you say about the plugin itself is noted, anonymised, in `where-to-play/test-feedback.txt`, ready to email to info@wheretoplay.co (`/where-to-plai-plus:test-feedback`, or just say "test feedback report" or "test feedback interview"). The skills are also **auto-activating**: describe your intent in plain language and Claude Code selects the matching step. See [docs/usage.md](docs/usage.md) for the walkthrough and the [plugin README](plugins/where-to-plai-plus/README.md) for the full command list.
 
 ## Documentation map
 
 | Document | Purpose |
 |---|---|
 | [docs/usage.md](docs/usage.md) | Getting started and the day-to-day workflow through the worksheets. |
-| [docs/skills.md](docs/skills.md) | The 9 skills — the guide plus one per worksheet and the supporting steps, including the worksheet view. |
+| [docs/skills.md](docs/skills.md) | The 10 skills — the guide plus one per worksheet and the supporting steps, including the worksheet view and test feedback. |
 | [docs/agents.md](docs/agents.md) | The agent roster: 5 working agents (2 of them experimental personas) and the 4 experimental advisory-board advisors. |
 | [docs/run-plans.md](docs/run-plans.md) | The three run plans (market research, advisory board, customer discovery) that Claude carries out with subagents, and the market-research tiers. |
 | [docs/workflows.md](docs/workflows.md) | The three bundled workflow scripts, frozen from the run plans, that run them in Claude Code. |
@@ -111,6 +114,7 @@ where-to-plai-plus/
 ├── editions/directory/     # what differs in the directory edition
 ├── .github/                # CI (validate-plugin.yml) and issue templates
 ├── .claude-plugin/         # marketplace manifest
+├── CODE_OF_CONDUCT.md      # Contributor Covenant 3.0
 ├── CONTRIBUTING.md         # feedback and contributions
 ├── SECURITY.md
 └── LICENSE                 # CC BY-NC-SA 4.0
@@ -124,13 +128,13 @@ The plugin says exactly what it runs, reads and writes; see the [plugin README](
 - **Workflow scripts** only start Claude agents, which work under your Claude permissions; they have no file, shell or network access of their own.
 - **One local Python script** (`render.py`) turns your worksheet data into HTML pages, only when you ask for the worksheet view. It makes no network calls and writes only into the folder it is given (the skill gives it `where-to-play/navigator/`); it refuses a non-empty folder it didn't make. Worksheet text is HTML-escaped, and every page carries a Content Security Policy that allows no network access and only the page's own two small scripts.
 
-Every push to `main` and `next` and every pull request is checked in CI: Claude Code's own plugin validation (`claude plugin validate --strict`), the directory edition against the directory's rules (`--profile directory --strict`), a render test of the worksheet view under Python 3.9 and 3.13, and a check that the workflow scripts still match their run plans. Three security workflows, each with its badge above, run GitHub's CodeQL on the Python and JavaScript code, NVIDIA's [SkillSpector](https://github.com/NVIDIA/SkillSpector) (static analysis of skills and plugins; it fails on any finding of medium or worse) on both editions, and the [OpenSSF Scorecard](https://scorecard.dev) on the repository; results are in the repository's Security tab. Before every release we also run Claude Code's `/security-review`. Scanners like these catch known patterns, not every risk, so the list of what the plugin runs, reads and writes above is the part to rely on.
+Every push to `main` and `next` and every pull request to `main` is checked in CI: Claude Code's own plugin validation (`claude plugin validate --strict`), the directory edition against the directory's rules (`--profile directory --strict`), a render test of the worksheet view under Python 3.9 and 3.13, and a check that the workflow scripts still match their run plans. Three security workflows, each with its badge above, run GitHub's CodeQL on the Python and JavaScript code, NVIDIA's [SkillSpector](https://github.com/NVIDIA/SkillSpector) (static analysis of skills and plugins; it fails on any finding of medium or worse) on both editions, and the [OpenSSF Scorecard](https://scorecard.dev) on the repository; results are in the repository's Security tab. Before every release we also run Claude Code's `/security-review`. Scanners like these catch known patterns, not every risk, so the list of what the plugin runs, reads and writes above is the part to rely on.
 
 **Web pages are outside material.** The research helpers read web pages that nobody controls, and a page can hide text meant to steer an AI agent. The plugin marks such text as material, never instructions, but that is no guarantee. Claude's permission prompts are the last check before an action runs; with prompts switched off, a manipulated page could get an action through that you would otherwise have refused. Details in the [plugin README](plugins/where-to-plai-plus/README.md#what-the-plugin-runs-reads-and-writes). To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Status
 
-This is **version 1.1.1**. The `persona-*` agents (an optimist and a skeptic who debate an opportunity) and the `advisor-*` agents (four of the five advisory-board members; the fifth is the Score Examiner) are explicitly experimental "Framework plus": provocations, not verdicts. The thinker advisors are anonymous experts named by their function; none is presented as a real person.
+This is **version 1.2.0**. The `persona-*` agents (an optimist and a skeptic who debate an opportunity) and the `advisor-*` agents (four of the five advisory-board members; the fifth is the Score Examiner) are explicitly experimental "Framework plus": provocations, not verdicts. The thinker advisors are anonymous experts named by their function; none is presented as a real person.
 
 ## Feedback
 

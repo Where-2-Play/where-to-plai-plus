@@ -19,7 +19,7 @@ The Where-to-Play methodology usually lives in single chatbot prompts that cold-
 ## Installation
 
 <!-- edition: full-only -->
-This is the **full edition** of Where to PlAI, with the worksheet view and the bundled workflows. A lighter edition without these two parts has been submitted to Anthropic's official plugin directory and should be listed there soon, with one-click install and automatic updates.
+This is the **full edition** of Where to PlAI, with the worksheet view and the bundled workflows. A lighter edition without these two parts (and without test feedback, which is for testers) has been submitted to Anthropic's official plugin directory and should be listed there soon, with one-click install and automatic updates.
 
 **Claude Code**
 
@@ -34,7 +34,7 @@ Then turn on automatic updates, so you get fixes and new versions: run `/plugin`
 
 **Claude app (claude.ai or the desktop app)**
 
-Open **Customize → Plugins**, choose **Add → Add marketplace** and enter `Where-2-Play/where-to-plai-plus`, then install **where-to-plai-plus**. Marketplaces added in the Claude app update automatically. The worksheet view and the bundled workflows need Claude Code; see *Where what runs* under Requirements.
+Open **Customize → Plugins**, choose **Add → Add marketplace** and enter `Where-2-Play/where-to-plai-plus`, then install **where-to-plai-plus**. To get a new version, open the marketplace's menu and choose **Check for updates**. In the desktop app, connect your project folder with **Project or folder → Add folder** under the message box, so the workspace lives in that folder. The worksheet view and the bundled workflows need Claude Code; see *Where what runs* under Requirements.
 <!-- /edition -->
 <!-- edition: directory-insert readme-full-edition-pointer -->
 
@@ -68,6 +68,7 @@ Then work the worksheets:
 | Also in the full edition | What it does |
 |---|---|
 | `/where-to-plai-plus:worksheet-view` | render the worksheets as visual web pages (Overview, WS1, WS2, WS3) |
+| `/where-to-plai-plus:test-feedback` | keep anonymised notes on the plugin itself for its authors: `note <text>`, `report` (session summary), `interview` (a few questions), `show` |
 <!-- /edition -->
 
 The skills are also **auto-activating**: describe your intent in plain language ("help us pick a market", "score this opportunity") and Claude Code selects the matching step — you don't have to memorize the commands.
@@ -88,7 +89,7 @@ Type these in plain language; the matching skill starts on its own.
 
 <!-- edition: directory-insert readme-skills -->
 <!-- edition: full-only -->
-- **9 skills** — the guide (`where-to-play`) plus one per worksheet (`opportunity-set`, `attractiveness-map`, `agile-focus`), and `market-research`, `revisit`, `advisory-board`, `customer-discovery`, `worksheet-view`.
+- **10 skills** — the guide (`where-to-play`) plus one per worksheet (`opportunity-set`, `attractiveness-map`, `agile-focus`), and `market-research`, `revisit`, `advisory-board`, `customer-discovery`, `worksheet-view`, `test-feedback`.
 <!-- /edition -->
 - **Working agents (5)** —
   - `opportunity-discovery` — WS1 breadth-first idea generation as an application → segment tree,
@@ -119,21 +120,38 @@ Every tier returns findings with their sources, shown by default; the factor's c
 ## Requirements
 
 - **Claude Code** for the full experience (the `/where-to-plai-plus:*` commands, subagents that run in parallel and the built-in deep research) — in the terminal, an IDE extension, the **Code** tab of the Claude desktop app or the browser at claude.ai/code.
+- The **Claude desktop app** also runs the guide, the worksheets and the helpers, once you connect your project folder (**Project or folder → Add folder**): Claude then reads and writes the workspace there. On the web and on mobile, Claude reaches folders on your computer only through the open desktop app.
 - The **skills and agents are portable** — they run on any Agent Skills surface. Where a surface has no subagents or no built-in deep research, the skills do the same steps themselves, one after another, and say so in one sentence.
 <!-- edition: full-only -->
 - The **bundled workflows** need the Claude Code `Workflow` tool; without it the skills follow the run plans with subagents.
-- `worksheet-view` renders with a bundled Python script (`skills/worksheet-view/renderer/render.py`), run with plain `python3` (Windows: `py`). It needs **Python 3.9 or newer** and nothing else: it uses only Python's standard library, so there is nothing to install.
+- **Python is optional.** Only the worksheet view needs it; the guide, the worksheets, research, the advisory board, the interviews and test feedback all work without Python. Details below.
+
+### Python for the worksheet view (optional)
+
+The worksheet view runs one bundled script, `skills/worksheet-view/renderer/render.py`, on your computer. What it needs:
+
+- **Python 3.9 or newer**, started as `python3` (on Windows: `py`). That is all: the script uses only Python's standard library, so there are no packages to install and no tools such as pip or uv involved.
+- **Claude Code on your computer** (terminal, IDE, or the desktop app's **Code** tab), because Claude starts the script with a command. Claude asks for permission before it runs.
+
+Check what you have with `python3 --version` (Windows: `py --version`). If Python is missing or older than 3.9, the plugin tells you so and carries on without the worksheet view. To get it:
+
+- **macOS:** the installer from [python.org/downloads](https://www.python.org/downloads/), or Apple's command line tools (`xcode-select --install`), which bring a `python3`.
+- **Windows:** the installer from [python.org/downloads](https://www.python.org/downloads/) (it includes the `py` launcher), or Python from the Microsoft Store.
+- **Linux:** usually already installed; otherwise your distribution's package (for example `python3`).
+
+Anything beyond that (several Python versions, company-managed machines) is best checked with whoever looks after your computer.
 
 ### Where what runs
 
-Some parts need **Claude Code**: in the terminal, in an IDE extension, in the **Code** tab of the Claude desktop app, or in the browser at [claude.ai/code](https://claude.ai/code). The chat in the Claude app (claude.ai, desktop or mobile) runs the skills, but not everything around them.
+**Claude Code** is the main way to use the plugin: in the terminal, in an IDE extension, in the **Code** tab of the Claude desktop app, or in the browser at [claude.ai/code](https://claude.ai/code). In the Claude app, chat and Cowork are one conversation since September 2026; in the **desktop app** it can work in a folder you connect, which is what the workspace needs. On the web and on mobile, Claude reaches folders on your computer only while the desktop app is open there ([Claude Help Center](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude)).
 
-| | Claude Code on your computer (terminal, IDE, desktop **Code** tab) | Claude Code in the browser (claude.ai/code) | Chat in the Claude app |
-|---|---|---|---|
-| The guide and the three worksheets | yes | yes | yes |
-| Research, advisory board and interviews with parallel helpers | yes | yes | the skills go through the steps themselves |
-| Bundled workflow scripts | yes | where the session offers the `Workflow` tool; otherwise the run plans | no; the run plans instead |
-| Worksheet view (web pages) | yes; the pages land in your project folder | the pages land in the session's copy of your repository, not on your computer | no |
+| | Claude Code on your computer (terminal, IDE, desktop **Code** tab) | Claude Code in the browser (claude.ai/code) | Claude desktop app, with a folder connected | Claude app on the web or mobile, no folder |
+|---|---|---|---|---|
+| The guide and the three worksheets | yes | yes | yes, in the connected folder | yes, but the files stay with the conversation, not in a project folder |
+| Coming back later (`revisit`, a new session that knows the state) | yes | yes, from what is committed to the repository | yes | no lasting workspace; connect a folder through the desktop app |
+| Research, advisory board and interviews with parallel helpers | yes | yes | yes, where the conversation runs helpers; otherwise one after another | the same |
+| Bundled workflow scripts | yes | where the session offers the `Workflow` tool; otherwise the run plans | no; the run plans instead | no; the run plans instead |
+| Worksheet view (web pages) | yes; the pages land in your project folder | the pages land in the session's copy of your repository, not on your computer | not tested; use Claude Code | no |
 <!-- /edition -->
 
 ## What the plugin runs, reads and writes
@@ -164,6 +182,7 @@ Some parts need **Claude Code**: in the terminal, in an IDE extension, in the **
 - The `where-to-play/` workspace: the worksheets, `assumptions.md`, one file per opportunity in `02_attractiveness-map/`, and the notes from synthetic customer interviews.
 - A short `CLAUDE.md` in the project root with the workspace ground rules, during setup. If a `CLAUDE.md` already exists, the guide asks first and offers to append; it never overwrites it.
 <!-- edition: full-only -->
+- Notes on the plugin itself: `where-to-play/test-feedback.txt` (see *Test feedback* below; the skill creates the `where-to-play/` folder if it doesn't exist yet).
 - For the worksheet view: `where-to-play/wtp-data.json` and the `where-to-play/navigator/` folder. Rendering again replaces the pages and the style, font and image folders inside it. The pages load only local files and open offline.
 <!-- /edition -->
 
@@ -180,10 +199,20 @@ The research helpers read web pages that nobody controls, and a page can hide te
 - Claude's permission prompts are the last check before a command runs, a file changes or a web address is called. If you allow actions without a prompt (an auto mode, accept-edits, or `--dangerously-skip-permissions`), a manipulated page could get an action through that you would otherwise have seen and refused, for example a change to files outside `where-to-play/` or a request that sends data to an unknown address.
 - Research results are evidence, not facts: every finding carries its source, so you can open it and judge it yourself.
 
+<!-- edition: full-only -->
+## Test feedback
+
+Testing the plugin? Just say what you notice while you work: a step that got the method wrong, something confusing, a wish, or what worked well. The `test-feedback` skill notes it in `where-to-play/test-feedback.txt` and confirms in one line. At the end of a session, `/where-to-plai-plus:test-feedback report` adds a short summary of the session, and `/where-to-plai-plus:test-feedback interview` asks you a few questions, one at a time.
+
+- **Plain text**, so any editor opens it. You can read, change or delete anything in it.
+- **Anonymised before anything is written:** no names of people, your company, products or customers, no numbers from your research, no links and no worksheet content. Each note says where in the plugin it happened (skill, worksheet, step), what happened, and which Claude model was running, since results can differ between models.
+- **Nothing is sent.** When you're ready, email the file to **info@wheretoplay.co**.
+
+<!-- /edition -->
 ## Troubleshooting
 
 <!-- edition: full-only -->
-- **The worksheet view does not render.** Check your Python version with `python3 --version` (Windows: `py --version`); it must be 3.9 or newer. Nothing else needs to be installed.
+- **The worksheet view does not render.** Check your Python version with `python3 --version` (Windows: `py --version`); it must be 3.9 or newer. Nothing else needs to be installed. Where to get Python: see *Python for the worksheet view* under Requirements.
 <!-- /edition -->
 - **The advisory board, the interviews or the research run step by step instead of in parallel.** Parallel subagents and the built-in deep research need Claude Code. On other surfaces the skills run the steps themselves, and tell you so in one sentence.
 - **Web research finds nothing.** Research uses Claude's `WebSearch` and `WebFetch` tools. Check that they are allowed in your Claude Code permissions.
@@ -192,11 +221,11 @@ The research helpers read web pages that nobody controls, and a page can hide te
 
 ## Status
 
-This is **version 1.1.1**. The `persona-*` agents (an optimist and a skeptic who debate an opportunity) and the `advisor-*` agents (four of the five advisory-board members; the fifth is the Score Examiner) are explicitly experimental "Framework plus": provocations, not verdicts. The thinker advisors are anonymous experts named by their function; none is presented as a real person.
+This is **version 1.2.0**. The `persona-*` agents (an optimist and a skeptic who debate an opportunity) and the `advisor-*` agents (four of the five advisory-board members; the fifth is the Score Examiner) are explicitly experimental "Framework plus": provocations, not verdicts. The thinker advisors are anonymous experts named by their function; none is presented as a real person.
 
 <!-- edition: directory-insert readme-status -->
 <!-- edition: full-only -->
-> **Two editions.** This full edition has everything. The edition submitted to Anthropic's plugin directory leaves out the worksheet view and the bundled workflow scripts, because the directory doesn't accept scripts from community plugins; it runs the same three functions from the run plans with subagents. Both editions come from the same source and carry the same version numbers.
+> **Two editions.** This full edition has everything. The edition submitted to Anthropic's plugin directory leaves out the worksheet view and the bundled workflow scripts, because the directory doesn't accept scripts from community plugins, and the test-feedback notes, which are for testers; it runs the same three functions from the run plans with subagents. Both editions come from the same source and carry the same version numbers.
 <!-- /edition -->
 
 ## Feedback

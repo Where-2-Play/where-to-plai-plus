@@ -8,11 +8,11 @@ map one-to-one onto the three worksheets, and four are cross-cutting supports fo
 review, and longitudinal updates.
 /edition -->
 <!-- edition: full-only -->
-The **9 skills** are the conceptual layer the plugin applies itself — the framework knowledge and
+The **10 skills** are the conceptual layer the plugin applies itself — the framework knowledge and
 process logic that turns the Market Opportunity Navigator (MON) / *Where-to-Play* methodology by
 Sharon Tal & Marc Gruber into guided, file-based work. One skill is the entry-point guide, three
-map one-to-one onto the three worksheets, and five are cross-cutting supports for research,
-review, longitudinal updates, and presentation.
+map one-to-one onto the three worksheets, and six are cross-cutting supports for research,
+review, longitudinal updates, presentation and test feedback.
 <!-- /edition -->
 
 Every skill is both a **slash command** and **auto-activating**. You can invoke a step explicitly
@@ -42,6 +42,7 @@ decide.** No skill ever auto-aggregates scores or picks a market — human-in-th
 | Also in the full edition | Serves | Role |
 |---|---|---|
 | `/where-to-plai-plus:worksheet-view` | all worksheets | render the Navigator as visual web pages |
+| `/where-to-plai-plus:test-feedback` | the plugin itself | anonymised notes on the plugin for its authors |
 
 <!-- /edition -->
 ## The guide
@@ -283,11 +284,11 @@ market", "our assumptions changed", "breathe the worksheets".
 mechanics, and how to keep score history without overwriting).
 
 <!-- edition: directory-only
-### Worksheet view — temporarily removed
+### Worksheet view — in the full edition
 
-Anthropic's plugin directory currently doesn't accept the files the worksheet view needs (its Python
-renderer, templates, styles and fonts), so we took it out for now. It rendered the filled worksheets as
-web pages in the look of the Where-to-Play web app. We're working on bringing it back.
+The worksheet view renders the filled worksheets as web pages in the look of the Where-to-Play web app.
+It needs a Python script, which Anthropic's plugin directory doesn't accept from community plugins, so
+it is part of the full edition, [Where-2-Play/where-to-plai-plus](https://github.com/Where-2-Play/where-to-plai-plus).
 
 /edition -->
 <!-- edition: full-only -->
@@ -316,6 +317,14 @@ enum→markup mapping), `renderer/wtp-data.example.json` (a complete worked exam
 from), and `renderer/render.py` + `renderer/static/` (the renderer, carrying
 the real app's HTML, CSS, fonts and images). It runs with plain `python3` (Windows: `py`), Python 3.9
 or newer, and uses only the standard library, so nothing is installed.
+
+### `test-feedback` — notes on the plugin, for its authors
+
+`/where-to-plai-plus:test-feedback [note <text> | report | interview | show]`
+
+Keeps anonymised notes on the plugin itself, not on the team's venture, in `where-to-play/test-feedback.txt`, a plain-text file the tester emails to info@wheretoplay.co. It runs on its own when the user corrects, questions or praises something the plugin did, writes one entry (including the Claude model in use, since results can differ between models) and confirms in one line. `report` adds a session summary (steps and skills used, helpers offered and declined, fallbacks, corrections, what worked); `interview` asks six fixed and two to four session-specific questions, one at a time; `show` says where the file is and how to send it.
+
+Each entry names where it happened (skill, worksheet, step), a type (`method`, `who-decides`, `trust`, `onboarding`, `discoverability`, `wording`, `bug`, `open-question`, `praise`), what happened, why it matters, a suggestion, whose voice it is (the tester's or Claude's own observation) and related entries. Before writing, the skill checks the draft against the names in the workspace and replaces anything identifying (`references/anonymisation.md`). It never sends the file. Feedback on the team's own worksheets is not its job: that is the advisory board, the Score Examiner or the worksheet skills.
 
 <!-- /edition -->
 ## See also

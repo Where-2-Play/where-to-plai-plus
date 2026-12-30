@@ -20,6 +20,11 @@ import pathlib
 import shutil
 import sys
 
+if sys.version_info < (3, 9):
+    sys.exit("render.py needs Python 3.9 or newer; this is Python %d.%d. "
+             "Install a newer Python (see the plugin README, Requirements) and run it again."
+             % sys.version_info[:2])
+
 # Don't leave .pyc files in the plugin folder.
 sys.dont_write_bytecode = True
 
@@ -50,8 +55,10 @@ _BAND_Y = {"lowmid": "ylowmid", "mid": "ymid", "midhigh": "ymidhigh",
 BAND_IDX = {"low": 0, "lowmid": 1, "mid": 2, "midhigh": 3, "high": 4,
             "highsuper": 5, "super": 6}
 
-# WS2 factor enum -> first of the two adjacent filled arrow-sections (0-based)
-FACTOR_IDX = {"Low": 0, "Mid": 1, "High": 2, "Super High": 3}
+# WS2 factor enum -> first of the two adjacent filled arrow-sections (0-based). The
+# scale has 8 sections, two under each label, so a level fills the pair under its
+# own label: Low 0-1, Mid 2-3, High 4-5, Super High 6-7 (as the overall bars do).
+FACTOR_IDX = {"Low": 0, "Mid": 2, "High": 4, "Super High": 6}
 
 # WS3 relatedness -> which of the 3 circle boxes is active (0-based)
 RELATEDNESS_IDX = {"none": 0, "somewhat": 1, "tightly": 2}
@@ -74,10 +81,21 @@ def _int(value, default, low, high):
     return max(low, min(high, n))
 
 
+def _known(value, table):
+    """`value` if it is one of the table's keys (strings only), else None; never
+    raises for lists, objects or numbers in the data."""
+    return value if isinstance(value, str) and value in table else None
+
+
+def _list(value):
+    """A JSON list, or an empty one for a missing value, null or any other type."""
+    return value if isinstance(value, list) else []
+
+
 def opp_status(o):
     """Explicit `status` wins; old files fall back to isOnSet (false = screened out).
     Neither key -> None (listed, not yet screened: neutral grey)."""
-    if o.get("status") in STATUS_CLASS:
+    if _known(o.get("status"), STATUS_CLASS):
         return o["status"]
     if "isOnSet" in o:
         return "onSet" if o["isOnSet"] else "screenedOut"
@@ -118,6 +136,25 @@ def map_box_class(challenge, potential):
 
 def map_box_id(challenge, potential):
     return "Tooltip-%d%d" % (BAND_IDX.get(potential, 0), BAND_IDX.get(challenge, 0))
+
+
+def map_stack(boxes):
+    """Opportunities in the same map cell would sit exactly on top of each other.
+    Stack them with the app's own offset classes (the 2nd gets `second`, the 3rd and
+    any later one `third`; the app CSS has no further steps). The top note carries
+    the app's count badge and, as a hover text, every opportunity in the cell, so
+    the hidden ones can still be read."""
+    cells = {}
+    for b in boxes:
+        cells.setdefault(b["cls"], []).append(b)
+    for group in cells.values():
+        for i, b in enumerate(group[1:], start=1):
+            b["cls"] += " second" if i == 1 else " third"
+        if len(group) > 1:
+            group[-1]["count"] = len(group)
+            group[-1]["hover"] = "\n".join(
+                "%s – %s" % (b["app"], b["customer"]) for b in group)
+    return boxes
 
 
 # --- dartboard slot logic (verbatim from app JS main.c6cbc3cf.js) ---
@@ -171,45 +208,46 @@ def pad(seq, n):
 
 
 def build_context(data):
-    opps = data.get("opportunities", [])
-    apps = data.get("applications", [])
+    opps = [o for o in _list(data.get("opportunities")) if isinstance(o, dict)]
+    apps = [a for a in _list(data.get("applications")) if isinstance(a, dict)]
 
     set_opps = [o for o in opps if opp_status(o) == "onSet"]
 
     map_opps = [o for o in opps
-                if o.get("overallChallenge") and o.get("overallPotential")]
-    map_boxes = [{
+                if _known(o.get("overallChallenge"), BAND_IDX) and _known(o.get("overallPotential"), BAND_IDX)]
+    map_boxes = map_stack([{
         "cls": map_box_class(o["overallChallenge"], o["overallPotential"]),
         "id": map_box_id(o["overallChallenge"], o["overallPotential"]),
         "app": o.get("application", ""),
         "customer": o.get("customer", ""),
-    } for o in map_opps]
+    } for o in map_opps])
 
     # WS1: one column per application listing ALL its customer segments as a tree
     # (segment -> sub-segments), each marked on the set / screened out / parked.
     ws1_cols = [{
-        "title": a["title"],
+        "title": a.get("title", ""),
         "deletable": a.get("deletable", False),
-        "segments": ws1_segments(a["title"], opps),
+        "segments": ws1_segments(a.get("title", ""), opps),
     } for a in apps]
     ws1_statuses = {s["status"] for c in ws1_cols for n in c["segments"]
                     for s in [n] + n["subs"]}
 
-    abilities = [{"title": ab["title"], "rows": pad(ab.get("properties", []), 4)}
-                 for ab in data.get("abilities", [])]
+    abilities = [{"title": ab.get("title", ""), "rows": pad(_list(ab.get("properties")), 4)}
+                 for ab in _list(data.get("abilities")) if isinstance(ab, dict)]
 
     # WS2: every opportunity flagged showInWs2 (and carrying factor data)
     ws2_opps = []
     for o in opps:
-        if not o.get("showInWs2") or "factors" not in o:
+        if not o.get("showInWs2") or not isinstance(o.get("factors"), dict):
             continue
         f = o["factors"]
         ws2_opps.append({
             "app": o.get("application", ""),
             "customer": o.get("customer", ""),
-            "factors": {k: FACTOR_IDX[v] for k, v in f.items()},
-            "overallPotentialStart": BAND_IDX.get(o.get("overallPotential", "low"), 0),
-            "overallChallengeStart": BAND_IDX.get(o.get("overallChallenge", "low"), 0),
+            # a level that is missing or not one of the four stays empty, never "Low"
+            "factors": {k: FACTOR_IDX[v] for k, v in f.items() if _known(v, FACTOR_IDX)},
+            "overallPotentialStart": BAND_IDX.get(_known(o.get("overallPotential"), BAND_IDX)),
+            "overallChallengeStart": BAND_IDX.get(_known(o.get("overallChallenge"), BAND_IDX)),
         })
 
     # WS3: the Primary sits in the top row only; candidate columns are the others
@@ -222,8 +260,8 @@ def build_context(data):
         candidates.append({
             "app": o.get("application", ""),
             "customer": o.get("customer", ""),
-            "product": RELATEDNESS_IDX.get(o.get("productRelatedness"), None),
-            "market": RELATEDNESS_IDX.get(o.get("marketRelatedness"), None),
+            "product": RELATEDNESS_IDX.get(_known(o.get("productRelatedness"), RELATEDNESS_IDX)),
+            "market": RELATEDNESS_IDX.get(_known(o.get("marketRelatedness"), RELATEDNESS_IDX)),
             "backup": bool(o.get("backupOption")),
             "growth": bool(o.get("growthOption")),
             "agile": o.get("agileFocusOption"),
@@ -332,10 +370,12 @@ def page(active, title, body, style="", script=""):
 
 def sticky_box(b):
     """A sticky note on the attractiveness map or the dartboard."""
-    return ('<div class="%s"%s><div class="title"><span class="sticky-note__app">%s</span>'
-            '<span class="sticky-note__title">%s</span></div></div>'
-            % (esc(b["cls"]), ' id="%s"' % esc(b["id"]) if b["id"] else "",
-               esc(b["app"]), esc(b["customer"])))
+    count = '<div class="count">%d</div>' % b["count"] if b.get("count") else ""
+    hover = ' title="%s"' % esc(b["hover"]) if b.get("hover") else ""
+    return ('<div class="%s"%s%s><div class="title"><span class="sticky-note__app">%s</span>'
+            '<span class="sticky-note__title">%s</span></div>%s</div>'
+            % (esc(b["cls"]), ' id="%s"' % esc(b["id"]) if b["id"] else "", hover,
+               esc(b["app"]), esc(b["customer"]), count))
 
 
 def set_note(o):
@@ -549,12 +589,13 @@ _CHA = [
 
 
 def scale(start):
-    """The 8-section arrow scale with sections start and start+1 filled."""
+    """The 8-section arrow scale with sections start and start+1 filled (None: empty)."""
     return ('<div class="arrow-component">%s%s<div class="levels-text"><div class="align-mid">Low</div>'
             '<div class="align-mid">Mid</div><div class="align-mid">High</div>'
             '<div class="align-mid">Super High</div></div></div>'
             % ("".join('<div class="arrow-section%s"></div>'
-                       % (" filled" if k == start or k == start + 1 else "") for k in range(8)),
+                       % (" filled" if start is not None and k in (start, start + 1) else "")
+                       for k in range(8)),
                _ARROWICON))
 
 
@@ -586,8 +627,8 @@ def ws2_block(o, first):
         '<span class="overall-image"><img alt="overall-challenge" '
         'src="assets/icons/overall-challenge.png"/></span></div></div></div></div>'
         % ("" if first else ' style="display:none"',
-           "".join(factor_row(i, h, t, factors.get(k, 0)) for i, h, t, k in _POT),
-           "".join(factor_row(i, h, t, factors.get(k, 0)) for i, h, t, k in _CHA),
+           "".join(factor_row(i, h, t, factors.get(k)) for i, h, t, k in _POT),
+           "".join(factor_row(i, h, t, factors.get(k)) for i, h, t, k in _CHA),
            scale(o["overallPotentialStart"]), scale(o["overallChallengeStart"])))
 
 
@@ -759,8 +800,13 @@ def prepare_out(out):
     file, or, from versions before the marker, all four pages and nothing else but
     the folders render.py copies).
     Refuse any other non-empty folder, so a wrong path can never delete the
-    project's own folders."""
+    project's own folders. Refuse symbolic links too: writing through one would
+    replace a file somewhere else (a shared project can carry such links)."""
     ours = {"overview.html", "ws1.html", "ws2.html", "ws3.html", MARKER} | {p.name for p in DIST.iterdir()}
+    for path in [out] + [out / name for name in sorted(ours)]:
+        if path.is_symlink():
+            sys.exit(f"render.py: {path} is a symbolic link, so nothing was written. "
+                     "Remove the link, or render into a new folder.")
     pages = {"overview.html", "ws1.html", "ws2.html", "ws3.html"}
     names = {p.name for p in out.iterdir()} if out.exists() else set()
     made_before = (out / MARKER).exists() or (pages <= names and names <= ours)
@@ -775,13 +821,25 @@ def prepare_out(out):
 def main():
     if len(sys.argv) != 3:
         sys.exit("usage: render.py <wtp-data.json> <out-dir>")
-    raw = pathlib.Path(sys.argv[1]).read_bytes()
+    src = pathlib.Path(sys.argv[1])
+    try:
+        raw = src.read_bytes()
+    except OSError as e:
+        sys.exit(f"render.py: can't read {src}: {e.strerror or e}")
     try:
         text = raw.decode("utf-8-sig")            # UTF-8, with or without BOM
     except UnicodeDecodeError:
         text = raw.decode("cp1252", errors="replace")  # e.g. saved by a Windows editor
-    data = json.loads(text)
+    try:
+        data = json.loads(text)
+    except ValueError as e:
+        sys.exit(f"render.py: {src} is not valid JSON ({e})")
+    if not isinstance(data, dict):
+        sys.exit(f"render.py: {src} must hold one JSON object, not a {type(data).__name__}")
     out = pathlib.Path(sys.argv[2])
+    if out.exists() and not out.is_dir():
+        sys.exit(f"render.py: {out} is a file, not a folder. Render into a new folder, "
+                 "e.g. where-to-play/navigator.")
     prepare_out(out)
 
     ctx = build_context(data)

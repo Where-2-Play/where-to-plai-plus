@@ -70,7 +70,7 @@ install — standard library only).
 
 - **Overview map dot:** `class="x<overallChallenge> y<overallPotential> box"` (band `low` → no class, i.e. left/bottom edge).
 - **Overview dartboard:** ring class from `agileFocusOption` (`pursueNow`→`pursue-now`, …); items distributed into ring slots automatically.
-- **WS2 factor scale:** the enum highlights two adjacent segments — `Low`→[0,1], `Mid`→[1,2], `High`→[2,3], `Super High`→[3,4].
+- **WS2 factor scale:** 8 sections, two under each label; the enum fills the pair under its own label — `Low`→[0,1], `Mid`→[2,3], `High`→[4,5], `Super High`→[6,7].
 - **WS2 overall bars:** band index (`low`=0 … `super`=6) highlights `[i, i+1]`.
 - **WS1 tree:** one column per application listing **every** segment in input order; entries with
   `segment` nest under that segment (a `segment` that is not itself an entry renders as a plain

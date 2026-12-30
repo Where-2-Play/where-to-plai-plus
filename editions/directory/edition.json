@@ -4,6 +4,7 @@
     ".git/",
     "editions/",
     "tools/",
+    "tests/",
     "plugins/where-to-plai-plus/skills/worksheet-view/",
     "plugins/where-to-plai-plus/workflows/",
     "plugins/where-to-plai-plus/licenses/",
@@ -11,7 +12,9 @@
     ".github/dependabot.yml",
     ".github/workflows/codeql.yml",
     ".github/workflows/skillspector.yml",
-    ".github/workflows/scorecard.yml"
+    ".github/workflows/scorecard.yml",
+    "plugins/where-to-plai-plus/skills/test-feedback/",
+    "plugins/where-to-plai-plus/assets/templates/workspace-CLAUDE-test-feedback.md"
   ],
   "ignore_names": [
     ".DS_Store",

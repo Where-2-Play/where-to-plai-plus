@@ -136,6 +136,12 @@ jobs:
           # Rendering again into the same folder must work.
           python "$R/render.py" "$R/wtp-data.example.json" "$RUNNER_TEMP/navigator" >/dev/null
 
+      # Functional tests of the renderer: every map cell and stack, every factor and
+      # overall level, the WS1 tree, WS3, the dartboard, escaping and CSP, odd input
+      # and the output-folder guard (standard library only).
+      - name: Renderer tests
+        run: python -m unittest discover -s tests -v
+
       - name: Check the output
         run: |
           OUT="$RUNNER_TEMP/navigator"
