@@ -1,0 +1,72 @@
+name: SkillSpector
+
+on:
+  push:
+    branches: [ main, next ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: "17 4 * * 1"   # weekly, Monday morning
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  skillspector:
+    name: SkillSpector (${{ matrix.edition }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    env:
+      # Pinned so a new release can't change the result without notice.
+      SKILLSPECTOR: "skillspector==2.14.0"
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [ full, directory ]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+
+      - name: Pick the plugin folder
+        id: target
+        run: |
+          if [ "${{ matrix.edition }}" = full ]; then
+            echo "dir=plugins/where-to-plai-plus" >> "$GITHUB_OUTPUT"
+          else
+            uv run tools/export_directory_edition.py --out "$RUNNER_TEMP/directory-edition"
+            echo "dir=$RUNNER_TEMP/directory-edition/plugins/where-to-plai" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Static analysis only (--no-llm): no API key, nothing leaves the runner.
+      - name: Scan
+        run: |
+          uvx --python 3.13 "$SKILLSPECTOR" scan "${{ steps.target.outputs.dir }}" --recursive --no-llm \
+            --format sarif --output skillspector.sarif || true
+          uvx --python 3.13 "$SKILLSPECTOR" scan "${{ steps.target.outputs.dir }}" --recursive --no-llm \
+            --format json --output skillspector.json || true
+
+      - name: Upload to code scanning
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: skillspector.sarif
+          category: skillspector-${{ matrix.edition }}
+
+      - name: Fail on medium or worse
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open("skillspector.json")); r = d["risk_assessment"]
+          serious = [i for i in d["issues"] if i["severity"] in ("CRITICAL", "HIGH", "MEDIUM")]
+          for i in serious:
+              print(f"✗ {i['severity']} {i['category']} / {i['pattern']}: {i['location']['file']}:{i['location']['start_line']}")
+          print(f"score {r['score']}, {r['recommendation']}, {len(d['issues'])} findings, {len(serious)} medium or worse")
+          sys.exit(1 if serious else 0)
+          PY

@@ -1,0 +1,48 @@
+{
+  "_comment": "How tools/export_directory_edition.py turns this repo (full edition, plugin where-to-plai-plus) into the directory edition (repo Where-2-Play/where-to-plai, plugin where-to-plai). Paths are relative to the repo root and use the source names.",
+  "exclude": [
+    ".git/",
+    "editions/",
+    "tools/",
+    "plugins/where-to-plai-plus/skills/worksheet-view/",
+    "plugins/where-to-plai-plus/workflows/",
+    "plugins/where-to-plai-plus/licenses/",
+    "docs/workflows.md",
+    ".github/dependabot.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/skillspector.yml",
+    ".github/workflows/scorecard.yml"
+  ],
+  "ignore_names": [
+    ".DS_Store",
+    "__pycache__",
+    ".env"
+  ],
+  "replace": [
+    [
+      "\"name\": \"where-to-play\",",
+      "\"name\": \"where-to-plai\","
+    ],
+    [
+      "where-to-plai-plus@where-to-play",
+      "where-to-plai@where-to-plai"
+    ],
+    [
+      "the marketplace `where-to-play`",
+      "the marketplace `where-to-plai`"
+    ],
+    [
+      "marketplace update where-to-play`",
+      "marketplace update where-to-plai`"
+    ],
+    [
+      "Where-2-Play/where-to-plai-plus",
+      "Where-2-Play/where-to-plai"
+    ],
+    [
+      "where-to-plai-plus",
+      "where-to-plai"
+    ]
+  ],
+  "overlay": "editions/directory/files"
+}

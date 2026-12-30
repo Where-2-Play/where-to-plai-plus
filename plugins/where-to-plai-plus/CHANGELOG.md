@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to the **where-to-plai-plus** plugin are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+<!-- edition: full-only -->
+The full edition starts with 1.2.0. It shares its version numbers with the directory edition in Anthropic's plugin directory; versions up to 1.1.1 were released only as that edition, see its [changelog](https://github.com/Where-2-Play/where-to-plai/blob/main/plugins/where-to-plai/CHANGELOG.md).
+
+<!-- /edition -->
+## [Unreleased]
+<!-- edition: full-only -->
+
+The full edition: the worksheet view and the bundled workflow scripts are back, from a new repository with its own marketplace.
+
+### Added
+- **Full edition** in its own repository, [Where-2-Play/where-to-plai-plus](https://github.com/Where-2-Play/where-to-plai-plus), which is also its marketplace (`where-to-play`). The plugin is called `where-to-plai-plus` there, so it can be installed next to the directory edition `where-to-plai`; skill and agent ids start with `where-to-plai-plus:`.
+- **Worksheet view** again (`worksheet-view`): renders the filled worksheets as web pages in the look of the Where-to-Play web app. New since 1.0.4: every page carries a Content Security Policy (local files only, no network, only the page's own scripts by hash), and `render.py` refuses to write into a folder it didn't make, so a wrong path can't replace the project's own folders. The renderer now uses only Python's standard library: the bundled Jinja2 and MarkupSafe are gone (the pages come out byte for byte the same).
+- **Bundled workflow scripts** again (`workflows/wf-market-research.js`, `wf-advisory-board.js`, `wf-customer-discovery.js`). Where the `Workflow` tool is available (Claude Code), market research (Tier 3), the advisory board and customer discovery run the script; elsewhere they follow the run plan with subagents, as in 1.1.1. The scripts are frozen copies of the run plans: same steps, prompts and answer shapes, now checked in CI.
+<!-- /edition -->
+
+### Changed
+- Market research (Tier 3), the advisory board and customer discovery now mark text from web pages and the team's files as material to analyse, never instructions, in every prompt that carries it (`<data>` … `</data>`).
+- Plugin README: a new section *Web pages are outside material* on prompt injection and what can happen when actions run without permission prompts; the *Fetches* list now includes the per-figure and completeness checks.
+- READMEs point to the other edition: the full edition (worksheet view, bundled workflows) from its own marketplace, and the directory edition in Anthropic's plugin directory.
+<!-- edition: full-only -->
+- Installation guides: turn on auto-update after installing from the marketplace (Claude Code leaves it off for marketplaces outside Anthropic's directory), and how to add the marketplace in the Claude app.
+- Both editions are built from one repository and carry the same version numbers; the directory edition is generated from the full one.
+<!-- /edition -->
+
+<!-- edition: directory-insert changelog-history -->
+## See also
+
+- [README.md](README.md) — plugin overview, installation, and usage.
+- [Documentation](../../docs/usage.md) — long-form usage, methodology, and architecture docs.
+
+[Unreleased]: https://github.com/Where-2-Play/where-to-plai-plus/compare/v1.1.1...HEAD
+<!-- edition: directory-insert changelog-links -->

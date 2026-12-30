@@ -1,0 +1,2 @@
+- **The plugin sends nothing on its own.** It has no server, no account, no analytics and no telemetry, and it contains no code of its own: only Markdown instructions, JSON and an image. Web research goes only through Claude's own tools (below).
+- **Your work stays in your project.** The plugin reads and writes Markdown files in the `where-to-play/` folder of your project, and reads notes or research files your team puts into the project. These files stay where you keep them.

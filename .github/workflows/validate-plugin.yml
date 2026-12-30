@@ -1,0 +1,249 @@
+name: Validate plugin
+
+on:
+  push:
+    branches: [ main, next ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate marketplace & plugin
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      # jq is preinstalled on ubuntu-latest runners.
+
+      - name: Validate marketplace.json
+        run: |
+          MP=.claude-plugin/marketplace.json
+          echo "→ $MP"
+          jq empty "$MP"
+          for f in name owner owner.name plugins; do
+            jq -e ".$f" "$MP" >/dev/null || { echo "✗ missing marketplace field: $f"; exit 1; }
+          done
+          jq -e '.plugins | type == "array"' "$MP" >/dev/null || { echo "✗ .plugins must be an array"; exit 1; }
+          echo "✓ marketplace.json valid"
+
+      - name: No duplicate plugin names
+        run: |
+          dups=$(jq -r '.plugins[].name' .claude-plugin/marketplace.json | sort | uniq -d)
+          [ -z "$dups" ] || { echo "✗ duplicate plugin names: $dups"; exit 1; }
+          echo "✓ no duplicate plugin names"
+
+      - name: Validate each plugin
+        run: |
+          # Iterate string-source plugins declared in the marketplace.
+          jq -r '.plugins[] | select(.source | type == "string") | .source' \
+            .claude-plugin/marketplace.json | while read -r src; do
+            echo "→ plugin at $src"
+            [ -d "$src" ] || { echo "✗ dir not found: $src"; exit 1; }
+            pj="$src/.claude-plugin/plugin.json"
+            [ -f "$pj" ] || { echo "✗ plugin.json not found: $pj"; exit 1; }
+            jq empty "$pj" || { echo "✗ invalid JSON: $pj"; exit 1; }
+            jq -e '.name' "$pj" >/dev/null || { echo "✗ plugin.json missing 'name'"; exit 1; }
+            [ -f "$src/README.md" ] || echo "⚠️  no README.md in $src (recommended)"
+            echo "✓ $src plugin.json valid"
+          done
+
+      - name: Validate skill frontmatter
+        run: |
+          fail=0
+          while IFS= read -r skill; do
+            head -n1 "$skill" | grep -q '^---$' || { echo "✗ $skill: no frontmatter"; fail=1; continue; }
+            fm=$(awk 'NR>1 && /^---$/{exit} NR>1{print}' "$skill")
+            echo "$fm" | grep -q '^name:'        || { echo "✗ $skill: frontmatter missing 'name'"; fail=1; }
+            echo "$fm" | grep -q '^description:'  || { echo "✗ $skill: frontmatter missing 'description'"; fail=1; }
+          done < <(find plugins -name SKILL.md)
+          [ "$fail" -eq 0 ] && echo "✓ all SKILL.md frontmatter valid"
+          exit $fail
+
+      - name: Validate agent frontmatter
+        run: |
+          fail=0
+          while IFS= read -r agent; do
+            head -n1 "$agent" | grep -q '^---$' || { echo "✗ $agent: no frontmatter"; fail=1; }
+          done < <(find plugins -path '*/agents/*.md')
+          [ "$fail" -eq 0 ] && echo "✓ all agent files have frontmatter"
+          exit $fail
+
+      - name: Workflow scripts parse
+        run: |
+          # Workflow scripts run inside an async function (top-level await and
+          # return are allowed there), so check them wrapped the same way.
+          fail=0
+          tmp="$RUNNER_TEMP/wf-check.js"
+          while IFS= read -r js; do
+            { echo '(async () => {'; sed 's/^export const meta/const meta/' "$js"; echo '})'; } > "$tmp"
+            node --check "$tmp" && echo "✓ $js" || { echo "✗ syntax error: $js"; fail=1; }
+          done < <(find plugins -path '*/workflows/*.js')
+          exit $fail
+
+  workflow-sync:
+    name: Workflow scripts match their run plans
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+
+      # The run plan in each skill is the source; the script in workflows/ is a
+      # frozen copy. Shapes and prompts must match, and the hash stamp must be current.
+      - name: Shapes and prompts match
+        run: node tools/check_workflow_sync.mjs
+
+      - name: Run-plan stamps are current
+        run: uv run tools/freeze_workflows.py --check
+
+  render-test:
+    name: Worksheet view renders (Python ${{ matrix.python }})
+    # ubuntu-24.04 still offers Python 3.9, the oldest version the renderer supports.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: [ "3.9", "3.13" ]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      # The renderer uses only the standard library: run it isolated (-I) and
+      # without site-packages (-S), and refuse calls that run code from strings.
+      - name: Render the example data
+        run: |
+          R=plugins/where-to-plai-plus/skills/worksheet-view/renderer
+          if grep -nE "exec\(|eval\(|compile\(|pickle|marshal|__import__|importlib" "$R"/*.py; then echo "✗ the renderer must not run code from strings or import dynamically"; exit 1; fi
+          python -I -S "$R/render.py" "$R/wtp-data.example.json" "$RUNNER_TEMP/navigator"
+          # Rendering again into the same folder must work.
+          python "$R/render.py" "$R/wtp-data.example.json" "$RUNNER_TEMP/navigator" >/dev/null
+
+      - name: Check the output
+        run: |
+          OUT="$RUNNER_TEMP/navigator"
+          fail=0
+          for f in overview.html ws1.html ws2.html ws3.html css/bootstrap.css css/app.css; do
+            [ -s "$OUT/$f" ] && echo "✓ $f" || { echo "✗ missing or empty: $f"; fail=1; }
+          done
+          ls "$OUT"/fonts/*.woff2 >/dev/null 2>&1 && echo "✓ fonts copied" || { echo "✗ no fonts copied"; fail=1; }
+          [ -d "$OUT/assets" ] && echo "✓ assets copied" || { echo "✗ assets not copied"; fail=1; }
+          for p in overview ws1 ws2 ws3; do
+            grep -q 'css/bootstrap.css' "$OUT/$p.html" && grep -q 'css/app.css' "$OUT/$p.html" \
+              || { echo "✗ $p.html does not link both stylesheets"; fail=1; }
+            grep -q 'http-equiv="Content-Security-Policy" content="default-src .none.;' "$OUT/$p.html" \
+              && echo "✓ $p.html has its CSP" || { echo "✗ $p.html has no CSP"; fail=1; }
+          done
+          find plugins -name __pycache__ | grep -q . && { echo "✗ the renderer left __pycache__ in the plugin"; fail=1; }
+          exit $fail
+
+      - name: Refuses a folder it didn't make
+        run: |
+          R=plugins/where-to-plai-plus/skills/worksheet-view/renderer
+          D="$RUNNER_TEMP/project"; mkdir -p "$D/assets"; echo keep > "$D/assets/mine.txt"
+          if python "$R/render.py" "$R/wtp-data.example.json" "$D"; then echo "✗ rendered into a foreign folder"; exit 1; fi
+          [ -f "$D/assets/mine.txt" ] && echo "✓ foreign folder left alone"
+
+  directory-edition:
+    name: Directory edition builds and passes
+    runs-on: ubuntu-latest
+    env:
+      # Pinned so a new CLI release can't change the result without notice.
+      # Raise it now and then (npm view @anthropic-ai/claude-code version).
+      CLAUDE_CODE_VERSION: "2.1.316"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+
+      # Builds the directory edition (repo Where-2-Play/where-to-plai) from this
+      # repo and checks it against the directory's file rules.
+      - name: Export the directory edition
+        run: uv run tools/export_directory_edition.py --out "$RUNNER_TEMP/directory-edition"
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+
+      - name: Install Claude Code CLI
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+
+      # The local subset of the checks Anthropic's plugin directory runs.
+      - name: claude plugin validate --profile directory --strict
+        run: claude plugin validate "$RUNNER_TEMP/directory-edition/plugins/where-to-plai" --profile directory --strict
+
+  plugin-check:
+    name: Claude plugin validation
+    runs-on: ubuntu-latest
+    env:
+      # Pinned so a new CLI release can't change the result without notice.
+      # Raise it now and then (npm view @anthropic-ai/claude-code version).
+      CLAUDE_CODE_VERSION: "2.1.316"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+
+      - name: Install Claude Code CLI
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+
+      # No login or API key is needed; --strict fails on warnings too. The full
+      # edition ships scripts, so it is checked without the directory profile;
+      # the directory-edition job checks the exported edition with it.
+      - name: claude plugin validate --strict
+        run: claude plugin validate plugins/where-to-plai-plus --strict
+
+  version-check:
+    name: Versions consistent
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: plugin.json, marketplace.json, READMEs, CHANGELOG and tag agree
+        run: |
+          fail=0
+          V=$(jq -r '.version' plugins/where-to-plai-plus/.claude-plugin/plugin.json)
+          M=$(jq -r '.version' .claude-plugin/marketplace.json)
+          echo "plugin.json: $V · marketplace.json: $M"
+          [ "$V" = "$M" ] || { echo "✗ plugin.json and marketplace.json versions differ"; fail=1; }
+          grep -q "^## \[$V\]" plugins/where-to-plai-plus/CHANGELOG.md \
+            && echo "✓ CHANGELOG has a [$V] section" || { echo "✗ CHANGELOG has no '## [$V]' section"; fail=1; }
+          for r in README.md plugins/where-to-plai-plus/README.md; do
+            grep -q "version $V\*\*" "$r" && echo "✓ $r says version $V" || { echo "✗ $r status line doesn't say version $V"; fail=1; }
+          done
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            T="${GITHUB_REF#refs/tags/v}"
+            [ "$T" = "$V" ] && echo "✓ tag v$T matches" || { echo "✗ tag v$T doesn't match version $V"; fail=1; }
+          fi
+          exit $fail
