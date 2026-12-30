@@ -537,9 +537,10 @@ class SafetyTests(RenderCase):
     def test_only_the_two_fixed_scripts_run_and_the_csp_names_them(self):
         r = self.render(self.evil_data(EVIL[0]))
         for p in PAGES:
-            raw = r.html[p]
-            scripts = re.findall(r"<script>(.*?)</script>", raw, re.S)
-            self.assertEqual(len(scripts), 2 if p == "ws2" else 1, p)
+            nodes = r.dom[p].find_all("script")  # the parser finds <SCRIPT> and <script src> too
+            self.assertEqual(len(nodes), 2 if p == "ws2" else 1, p)
+            self.assertEqual([n.attrs for n in nodes], [{}] * len(nodes), p)
+            scripts = [n.text() for n in nodes]
             csp = r.dom[p].find("meta", **{"http-equiv": "Content-Security-Policy"})
             self.assertIsNotNone(csp, p)
             policy = csp.attrs["content"]
