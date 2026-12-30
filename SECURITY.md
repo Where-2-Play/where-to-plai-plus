@@ -20,7 +20,8 @@ It also ships two kinds of code:
   `eval`). It runs only when the
   team asks for the worksheet view, reads `where-to-play/wtp-data.json`, writes
   HTML pages into `where-to-play/navigator/` and makes no network calls. It
-  refuses to write into a folder it didn't make. Worksheet text is HTML-escaped,
+  refuses to write into a folder it didn't make and refuses symbolic links in its
+  output folder. Worksheet text is HTML-escaped,
   and every page carries a Content Security Policy (local files only, no
   network, only the page's own scripts by hash).
 

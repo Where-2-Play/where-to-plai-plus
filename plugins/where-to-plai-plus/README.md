@@ -19,7 +19,7 @@ The Where-to-Play methodology usually lives in single chatbot prompts that cold-
 ## Installation
 
 <!-- edition: full-only -->
-This is the **full edition** of Where to PlAI, with the worksheet view and the bundled workflows. A lighter edition without these two parts (and without test feedback, which is for testers) has been submitted to Anthropic's official plugin directory and should be listed there soon, with one-click install and automatic updates.
+This is the **full edition** of Where to PlAI, with the worksheet view and the bundled workflows. A lighter edition without these two parts (and without test feedback, which is for testers) has been submitted to Anthropic's official plugin directory.
 
 **Claude Code**
 
@@ -99,7 +99,7 @@ Type these in plain language; the matching skill starts on its own.
 - **Advisory board (4 advisor agents, experimental "Framework plus")** — three anonymous expert lenses named by their function, each applying an established school of thinking (Jobs Analyst, Beachhead Strategist, Risk Inverter), plus a **Tal & Gruber** duo (with diverge/focus lenses). Convened by the `advisory-board` skill: a board of five, each labelled by its lens — Tal & Gruber (method fidelity), Score Examiner (evidence check), Jobs Analyst (jobs to be done / disruption), Beachhead Strategist (beachhead / whole product), Risk Inverter (inversion / risk).
 - **Templates** — the worksheet files scaffolded into your project workspace, plus the workspace `CLAUDE.md`.
 - **Worked examples** — Augury (WS2), Inergio (full navigator), Ceal (WS1), bundled as few-shot references.
-- **Three run plans** — for WtP-tuned deep research (`market-research`), the advisory board (digest → parallel review → synthesis) and synthetic, skeptical customer interviews (→ draft Factor-1 score). Each is a Markdown specification in the skill's `references/run-plan.md`: it fixes the steps, the prompts and the shape of each answer, and Claude carries it out with subagents.
+- **Three run plans** — for Where-to-Play-tuned deep research (`market-research`), the advisory board (digest → parallel review → synthesis) and synthetic, skeptical customer interviews (→ draft Factor-1 score). Each is a Markdown specification in the skill's `references/run-plan.md`: it fixes the steps, the prompts and the shape of each answer, and Claude carries it out with subagents.
 <!-- edition: full-only -->
 - **Three bundled workflows** — `workflows/wf-market-research.js`, `workflows/wf-advisory-board.js` and `workflows/wf-customer-discovery.js`, the same three run plans as fixed Claude Code workflow scripts. Where the `Workflow` tool is available (Claude Code), the skills run the script, which gives the same steps, schema-checked answers and reproducible runs; elsewhere they follow the run plan with subagents.
 <!-- /edition -->
@@ -110,7 +110,7 @@ The `market-research` skill picks a tier by the **factor** being researched:
 
 1. **Bundled subagent** — one focused question, answered by the plugin's `market-research` agent; also the fallback for tier 2.
 2. **Built-in deep research** — broad, verified web research with the deep research that Claude Code itself offers. Where a surface has none, the skill uses tier 1.
-3. **WtP research run** — for Market volume and Economic viability: the factor is split into sub-questions, and every number is checked through three lenses (source, recency, scope), each by a subagent of its own.
+3. **Where-to-Play research run** — for Market volume and Economic viability: the factor is split into sub-questions, and every number is checked through three lenses (source, recency, scope), each by a subagent of its own.
 <!-- edition: full-only -->
    In Claude Code this runs as the bundled workflow `wf-market-research`.
 <!-- /edition -->
@@ -128,10 +128,10 @@ Every tier returns findings with their sources, shown by default; the factor's c
 
 ### Python for the worksheet view (optional)
 
-The worksheet view runs one bundled script, `skills/worksheet-view/renderer/render.py`, on your computer. What it needs:
+The worksheet view runs one bundled script, `skills/worksheet-view/renderer/render.py`. What it needs:
 
 - **Python 3.9 or newer**, started as `python3` (on Windows: `py`). That is all: the script uses only Python's standard library, so there are no packages to install and no tools such as pip or uv involved.
-- **Claude Code on your computer** (terminal, IDE, or the desktop app's **Code** tab), because Claude starts the script with a command. Claude asks for permission before it runs.
+- **Claude Code**, because Claude starts the script with a command; it asks for permission before it runs. In the terminal, an IDE or the desktop app's **Code** tab, the pages land in your project folder. In the browser (claude.ai/code), the script runs in the session and the pages land in its copy of your repository.
 
 Check what you have with `python3 --version` (Windows: `py --version`). If Python is missing or older than 3.9, the plugin tells you so and carries on without the worksheet view. To get it:
 
@@ -214,7 +214,7 @@ Testing the plugin? Just say what you notice while you work: a step that got the
 <!-- edition: full-only -->
 - **The worksheet view does not render.** Check your Python version with `python3 --version` (Windows: `py --version`); it must be 3.9 or newer. Nothing else needs to be installed. Where to get Python: see *Python for the worksheet view* under Requirements.
 <!-- /edition -->
-- **The advisory board, the interviews or the research run step by step instead of in parallel.** Parallel subagents and the built-in deep research need Claude Code. On other surfaces the skills run the steps themselves, and tell you so in one sentence.
+- **The advisory board, the interviews or the research run step by step instead of in parallel.** Claude Code offers parallel subagents and built-in deep research; in the Claude app it depends on the conversation. Where they are missing, the skills run the steps themselves, one after another, and tell you so in one sentence.
 - **Web research finds nothing.** Research uses Claude's `WebSearch` and `WebFetch` tools. Check that they are allowed in your Claude Code permissions.
 - **Update or reinstall the plugin.** Run `claude plugin marketplace update where-to-play`, then `claude plugin update where-to-plai-plus@where-to-play`, and restart Claude Code. To reinstall, run `claude plugin uninstall where-to-plai-plus@where-to-play`, then install it again as shown under Installation.
 - **Report a problem** on the repository's [issue tracker](https://github.com/Where-2-Play/where-to-plai-plus/issues). For security issues, follow `SECURITY.md` in the repository root instead.

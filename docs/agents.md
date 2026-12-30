@@ -63,11 +63,11 @@ confidence colour (the team sets both); never launders an estimate into a fact, 
 reports synthetic-persona output as research.
 
 > The `market-research` *skill* uses this agent for single focused questions (Tier 1) and as the
-> search subagent of its WtP research run for Market volume and Economic viability (Tier 3). For broad
+> search subagent of its Where-to-Play research run for Market volume and Economic viability (Tier 3). For broad
 > questions it uses the surface's built-in deep research (Tier 2). See [run-plans.md](run-plans.md).
 
 <!-- edition: full-only -->
-In Claude Code the WtP research run goes through the bundled workflow `wf-market-research`, which
+In Claude Code the Where-to-Play research run goes through the bundled workflow `wf-market-research`, which
 starts this agent for the same searches. See [workflows.md](workflows.md).
 
 <!-- /edition -->

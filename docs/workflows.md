@@ -59,7 +59,7 @@ when the two drift apart:
 
 ## `wf-market-research`
 
-WtP-tuned deep research for a **Worksheet 2 factor**. It is the market-research skill's **Tier 3**
+Where-to-Play-tuned deep research for a **Worksheet 2 factor**. It is the market-research skill's **Tier 3**
 in Claude Code: for Market volume and Economic viability, or when the team asks for it with
 `--wtp`. The tier is picked by the factor, not by whether `Workflow` is available. The run gathers
 and cross-checks market evidence but **never assigns a score**; the team scores.

@@ -54,7 +54,7 @@ For a team project, the marketplace and the plugin can be set in the project's `
 
 **Claude app (desktop, web, mobile)**
 
-Open **Customize → Plugins**, choose **Add → Add marketplace**, enter `Where-2-Play/where-to-plai-plus` and install **where-to-plai-plus**. The plugin is saved to your Claude account, so it is also available in Claude Code sessions signed in to that account. To get a new version, open the marketplace's menu and choose **Check for updates**. In the desktop app, connect your project folder with **Project or folder → Add folder** under the message box: the workspace then lives in that folder, and the guide, the worksheets and the helpers work there. The worksheet view and the bundled workflows need Claude Code, whether in the terminal, an IDE, the **Code** tab of the desktop app or the browser. Details: [where what runs](plugins/where-to-plai-plus/README.md#where-what-runs).
+Open **Customize → Plugins**, choose **Add → Add marketplace**, enter `Where-2-Play/where-to-plai-plus` and install **where-to-plai-plus**. The plugin is saved to your Claude account, so it is also available in Claude Code sessions signed in to that account. To get a new version, open the marketplace's menu and choose **Check for updates**. In the desktop app, connect your project folder with **Project or folder → Add folder** under the message box: the workspace then lives in that folder, and the guide, the worksheets and the helpers work there. The worksheet view and the bundled workflows need Claude Code, whether in the terminal, an IDE, the **Code** tab of the desktop app or the browser (there, the workflows run only where the session offers them; otherwise Claude takes the same steps without the script). Details: [where what runs](plugins/where-to-plai-plus/README.md#where-what-runs).
 
 Or test locally without installing:
 
@@ -68,7 +68,7 @@ claude --plugin-dir /path/to/where-to-plai-plus/plugins/where-to-plai-plus
 
 | | Full edition (this repo) | Directory edition |
 |---|---|---|
-| Where | marketplace `where-to-play`, [Where-2-Play/where-to-plai-plus](https://github.com/Where-2-Play/where-to-plai-plus) | Anthropic's official plugin directory (submitted, should be listed soon); source [Where-2-Play/where-to-plai](https://github.com/Where-2-Play/where-to-plai) |
+| Where | marketplace `where-to-play`, [Where-2-Play/where-to-plai-plus](https://github.com/Where-2-Play/where-to-plai-plus) | Anthropic's official plugin directory (submitted); source [Where-2-Play/where-to-plai](https://github.com/Where-2-Play/where-to-plai) |
 | Plugin name | `where-to-plai-plus` | `where-to-plai` |
 | Install and updates | add the marketplace once; turn on auto-update | one click from the directory; updates automatically |
 | Worksheet view (web pages) | yes | no |
@@ -91,17 +91,20 @@ From there you work the three worksheets — Market Opportunity Set, Attractiven
 
 | Document | Purpose |
 |---|---|
+| [plugin README](plugins/where-to-plai-plus/README.md) | Start here: what the plugin does, installation, requirements, what runs where and troubleshooting. |
 | [docs/usage.md](docs/usage.md) | Getting started and the day-to-day workflow through the worksheets. |
+| [docs/methodology.md](docs/methodology.md) | The Market Opportunity Navigator / Where-to-Play methodology behind the plugin. |
+| [docs/examples.md](docs/examples.md) | The bundled worked examples — Augury, Inergio, Ceal. |
 | [docs/skills.md](docs/skills.md) | The 10 skills — the guide plus one per worksheet and the supporting steps, including the worksheet view and test feedback. |
+| [docs/templates.md](docs/templates.md) | The worksheet templates scaffolded into your project workspace. |
 | [docs/agents.md](docs/agents.md) | The agent roster: 5 working agents (2 of them experimental personas) and the 4 experimental advisory-board advisors. |
 | [docs/run-plans.md](docs/run-plans.md) | The three run plans (market research, advisory board, customer discovery) that Claude carries out with subagents, and the market-research tiers. |
-| [docs/workflows.md](docs/workflows.md) | The three bundled workflow scripts, frozen from the run plans, that run them in Claude Code. |
-| [docs/templates.md](docs/templates.md) | The worksheet templates scaffolded into your project workspace. |
-| [docs/examples.md](docs/examples.md) | The bundled worked examples — Augury, Inergio, Ceal. |
-| [docs/methodology.md](docs/methodology.md) | The Market Opportunity Navigator / Where-to-Play methodology behind the plugin. |
-| [docs/architecture.md](docs/architecture.md) | How skills, agents, run plans, and templates fit together. |
+| [docs/workflows.md](docs/workflows.md) | The three bundled workflow scripts, frozen from the run plans, that run them in Claude Code (technical notes: [workflows/README.md](plugins/where-to-plai-plus/workflows/README.md)). |
+| [docs/architecture.md](docs/architecture.md) | How skills, agents, run plans, workflows and templates fit together. |
 | [docs/development.md](docs/development.md) | How the plugin is built, checked and released. |
-| [plugin README](plugins/where-to-plai-plus/README.md) | The installable plugin's own README — overview, components, requirements. |
+| [CHANGELOG](plugins/where-to-plai-plus/CHANGELOG.md) | What changed in each version. |
+| [PRIVACY](plugins/where-to-plai-plus/PRIVACY.md) · [NOTICE](plugins/where-to-plai-plus/NOTICE.md) | What happens to your data · what the license allows. |
+| [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · [CODE_OF_CONDUCT](CODE_OF_CONDUCT.md) | Feedback and pull requests · reporting a vulnerability · how we treat each other. |
 
 ## Repository layout
 
@@ -111,8 +114,9 @@ where-to-plai-plus/
 │   └── where-to-plai-plus/ # the installable plugin (skills with run plans, agents, workflows, templates, examples)
 ├── docs/                   # repository documentation (this map)
 ├── tools/                  # directory-edition export and workflow checks
+├── tests/                  # tests of the worksheet-view renderer
 ├── editions/directory/     # what differs in the directory edition
-├── .github/                # CI (validate-plugin.yml) and issue templates
+├── .github/                # CI, security checks and issue templates
 ├── .claude-plugin/         # marketplace manifest
 ├── CODE_OF_CONDUCT.md      # Contributor Covenant 3.0
 ├── CONTRIBUTING.md         # feedback and contributions
