@@ -26,6 +26,10 @@ The full edition: the worksheet view and the bundled workflow scripts are back, 
 - Plugin README: a new section *Web pages are outside material* on prompt injection and what can happen when actions run without permission prompts; the *Fetches* list now includes the per-figure and completeness checks.
 - READMEs point to the other edition: the full edition (worksheet view, bundled workflows) from its own marketplace, and the directory edition in Anthropic's plugin directory.
 - Both repositories have a code of conduct (Contributor Covenant 3.0); reports go to info@wheretoplay.co.
+- `revisit` needs the saved worksheets: without a `where-to-play/` workspace it no longer works from the chat alone, but offers to set one up and enter what the team describes as a dated starting point. It now also writes new evidence into `assumptions.md`, dated and with its source, and records proposed moves as proposals; colours, scores and the Primary stay the team's.
+- Worksheet 2 asks for one concrete application and customer group when a market is too broad to score (a whole industry, a technology, a region), instead of picking a segment itself.
+- Worksheet 3 opens with an orientation that names all three parts: the Primary, the Backup and Growth options, and how much to invest in each (pursue now, keep open, storage) on the dartboard.
+- READMEs: the Claude desktop app runs the guide, the worksheets and the helpers once you connect your project folder (**Project or folder → Add folder**); on the web and on mobile, Claude reaches folders on your computer only through the open desktop app.
 <!-- edition: full-only -->
 - Installation guides: turn on auto-update after installing from the marketplace (Claude Code leaves it off for marketplaces outside Anthropic's directory), and how to add the marketplace in the Claude app.
 - Both editions are built from one repository and carry the same version numbers; the directory edition is generated from the full one.

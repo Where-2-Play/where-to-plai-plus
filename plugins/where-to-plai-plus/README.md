@@ -34,7 +34,7 @@ Then turn on automatic updates, so you get fixes and new versions: run `/plugin`
 
 **Claude app (claude.ai or the desktop app)**
 
-Open **Customize → Plugins**, choose **Add → Add marketplace** and enter `Where-2-Play/where-to-plai-plus`, then install **where-to-plai-plus**. Marketplaces added in the Claude app update automatically. The worksheet view and the bundled workflows need Claude Code; see *Where what runs* under Requirements.
+Open **Customize → Plugins**, choose **Add → Add marketplace** and enter `Where-2-Play/where-to-plai-plus`, then install **where-to-plai-plus**. To get a new version, open the marketplace's menu and choose **Check for updates**. In the desktop app, connect your project folder with **Project or folder → Add folder** under the message box, so the workspace lives in that folder. The worksheet view and the bundled workflows need Claude Code; see *Where what runs* under Requirements.
 <!-- /edition -->
 <!-- edition: directory-insert readme-full-edition-pointer -->
 
@@ -120,6 +120,7 @@ Every tier returns findings with their sources, shown by default; the factor's c
 ## Requirements
 
 - **Claude Code** for the full experience (the `/where-to-plai-plus:*` commands, subagents that run in parallel and the built-in deep research) — in the terminal, an IDE extension, the **Code** tab of the Claude desktop app or the browser at claude.ai/code.
+- The **Claude desktop app** also runs the guide, the worksheets and the helpers, once you connect your project folder (**Project or folder → Add folder**): Claude then reads and writes the workspace there. On the web and on mobile, Claude reaches folders on your computer only through the open desktop app.
 - The **skills and agents are portable** — they run on any Agent Skills surface. Where a surface has no subagents or no built-in deep research, the skills do the same steps themselves, one after another, and say so in one sentence.
 <!-- edition: full-only -->
 - The **bundled workflows** need the Claude Code `Workflow` tool; without it the skills follow the run plans with subagents.
@@ -142,14 +143,15 @@ Anything beyond that (several Python versions, company-managed machines) is best
 
 ### Where what runs
 
-Some parts need **Claude Code**: in the terminal, in an IDE extension, in the **Code** tab of the Claude desktop app, or in the browser at [claude.ai/code](https://claude.ai/code). The chat in the Claude app (claude.ai, desktop or mobile) runs the skills, but not everything around them.
+**Claude Code** is the main way to use the plugin: in the terminal, in an IDE extension, in the **Code** tab of the Claude desktop app, or in the browser at [claude.ai/code](https://claude.ai/code). In the Claude app, chat and Cowork are one conversation since September 2026; in the **desktop app** it can work in a folder you connect, which is what the workspace needs. On the web and on mobile, Claude reaches folders on your computer only while the desktop app is open there ([Claude Help Center](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude)).
 
-| | Claude Code on your computer (terminal, IDE, desktop **Code** tab) | Claude Code in the browser (claude.ai/code) | Chat in the Claude app |
-|---|---|---|---|
-| The guide and the three worksheets | yes | yes | yes |
-| Research, advisory board and interviews with parallel helpers | yes | yes | the skills go through the steps themselves |
-| Bundled workflow scripts | yes | where the session offers the `Workflow` tool; otherwise the run plans | no; the run plans instead |
-| Worksheet view (web pages) | yes; the pages land in your project folder | the pages land in the session's copy of your repository, not on your computer | no |
+| | Claude Code on your computer (terminal, IDE, desktop **Code** tab) | Claude Code in the browser (claude.ai/code) | Claude desktop app, with a folder connected | Claude app on the web or mobile, no folder |
+|---|---|---|---|---|
+| The guide and the three worksheets | yes | yes | yes, in the connected folder | yes, but the files stay with the conversation, not in a project folder |
+| Coming back later (`revisit`, a new session that knows the state) | yes | yes, from what is committed to the repository | yes | no lasting workspace; connect a folder through the desktop app |
+| Research, advisory board and interviews with parallel helpers | yes | yes | yes, where the conversation runs helpers; otherwise one after another | the same |
+| Bundled workflow scripts | yes | where the session offers the `Workflow` tool; otherwise the run plans | no; the run plans instead | no; the run plans instead |
+| Worksheet view (web pages) | yes; the pages land in your project folder | the pages land in the session's copy of your repository, not on your computer | not tested; use Claude Code | no |
 <!-- /edition -->
 
 ## What the plugin runs, reads and writes

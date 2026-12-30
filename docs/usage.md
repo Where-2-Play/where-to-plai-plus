@@ -25,9 +25,10 @@ In Claude Code, install it with:
 Then turn on automatic updates. Claude Code leaves them off for marketplaces outside Anthropic's
 directory. Run `/plugin`, open **Marketplaces**, select `where-to-play` and turn on auto-update.
 In the Claude app, add the marketplace at **Customize → Plugins → Add → Add marketplace**;
-marketplaces added there update automatically and also reach Claude Code in the browser
-(claude.ai/code). The worksheet view and the bundled workflows need Claude Code (terminal, IDE,
-the desktop app's **Code** tab or the browser); the chat runs the skills only. See
+the plugin is saved to your account and also reaches Claude Code sessions signed in to it. In the
+desktop app, connect your project folder with **Project or folder → Add folder**, so the workspace
+lives there. The worksheet view and the bundled workflows need Claude Code (terminal, IDE, the
+desktop app's **Code** tab or the browser). See
 [where what runs](../plugins/where-to-plai-plus/README.md#where-what-runs).
 
 A lighter edition, without the worksheet view, the bundled workflows and test feedback, has been

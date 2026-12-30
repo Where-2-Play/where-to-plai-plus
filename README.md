@@ -52,9 +52,9 @@ For a team project, the marketplace and the plugin can be set in the project's `
 }
 ```
 
-**Claude app (chat, and Claude Code in the browser)**
+**Claude app (desktop, web, mobile)**
 
-Open **Customize → Plugins**, choose **Add → Add marketplace**, enter `Where-2-Play/where-to-plai-plus` and install **where-to-plai-plus**. Marketplaces added there update automatically and are also available in Claude Code in the browser (claude.ai/code). The worksheet view and the bundled workflows need Claude Code, whether in the terminal, an IDE, the **Code** tab of the desktop app or the browser; in the chat the skills run the same steps from the run plans. Details: [where what runs](plugins/where-to-plai-plus/README.md#where-what-runs).
+Open **Customize → Plugins**, choose **Add → Add marketplace**, enter `Where-2-Play/where-to-plai-plus` and install **where-to-plai-plus**. The plugin is saved to your Claude account, so it is also available in Claude Code sessions signed in to that account. To get a new version, open the marketplace's menu and choose **Check for updates**. In the desktop app, connect your project folder with **Project or folder → Add folder** under the message box: the workspace then lives in that folder, and the guide, the worksheets and the helpers work there. The worksheet view and the bundled workflows need Claude Code, whether in the terminal, an IDE, the **Code** tab of the desktop app or the browser. Details: [where what runs](plugins/where-to-plai-plus/README.md#where-what-runs).
 
 Or test locally without installing:
 
