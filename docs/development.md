@@ -218,11 +218,11 @@ Then exercise what you changed — for example `/where-to-plai-plus:where-to-pla
 <!-- edition: full-only -->
 ## Two editions
 
-This repo is the **source** of both editions. The full edition is this repo itself (plugin `where-to-plai-plus`, marketplace `where-to-play`). The directory edition (repo `Where-2-Play/where-to-plai`, plugin `where-to-plai`) is the one submitted to Anthropic's plugin directory. It is **generated** from this repo by `tools/export_directory_edition.py` and has no worksheet view and no workflow scripts. **Never edit the directory repo by hand**: change this repo, then export.
+This repo is the **source** of both editions. The full edition is this repo itself (plugin `where-to-plai-plus`, marketplace `where-to-play`). The directory edition (repo `Where-2-Play/where-to-plai`, plugin `where-to-plai`) is the one submitted to Anthropic's plugin directory. It is **generated** from this repo by `tools/export_directory_edition.py` and has no worksheet view, no workflow scripts and no `test-feedback` skill. **Never edit the directory repo by hand**: change this repo, then export.
 
 The export follows `editions/directory/edition.json`:
 
-- **`exclude`** — paths only the full edition has (the worksheet view, `workflows/`, `licenses/`, the `test-feedback` skill and its `CLAUDE.md` line template, `docs/workflows.md`, the security workflows and Dependabot config, the edition tools).
+- **`exclude`** — paths only the full edition has (the worksheet view, `workflows/`, `licenses/`, the `test-feedback` skill and its `CLAUDE.md` line template, `docs/workflows.md`, the security workflows and Dependabot config, the edition tools, `tests/`).
 - **`replace`** — literal name replacements, in order, for paths and text (e.g. `where-to-plai-plus@where-to-play` → `where-to-plai@where-to-plai`).
 - **`overlay`** — files in `editions/directory/files/` that replace a file as a whole.
 

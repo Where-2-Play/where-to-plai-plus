@@ -11,6 +11,18 @@ The full edition starts with 1.2.0. It shares its version numbers with the direc
 <!-- /edition -->
 ## [Unreleased]
 
+## [1.2.1] — 2026-12-31
+
+The documentation now matches what the plugin does since 1.2.0, and its map starts where a newcomer should.
+
+### Changed
+- Documentation brought in line with 1.2.0: how `revisit` records evidence and proposes colour moves, the question about too-broad markets in Worksheet 2, the orientation in Worksheet 3, and what runs where.
+- The documentation map in the README starts with the plugin README and also lists the changelog, privacy, license and contribution pages. The usage guide explains its technical terms.
+<!-- edition: full-only -->
+- `PRIVACY.md` names what the test-feedback file records besides your notes: plugin version, surface, date and Claude model, and says where the worksheet view runs.
+<!-- /edition -->
+- CI uses the current versions of its GitHub Actions.
+
 ## [1.2.0] — 2026-12-30
 
 The skills leave the choices with the team more reliably and keep new evidence on record, and text from web pages and files is treated as material, never as instructions.
@@ -52,6 +64,7 @@ The full edition: the worksheet view and the bundled workflow scripts are back, 
 - [README.md](README.md) — plugin overview, installation, and usage.
 - [Documentation](../../docs/usage.md) — long-form usage, methodology, and architecture docs.
 
-[Unreleased]: https://github.com/Where-2-Play/where-to-plai-plus/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Where-2-Play/where-to-plai-plus/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/Where-2-Play/where-to-plai-plus/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Where-2-Play/where-to-plai-plus/releases/tag/v1.2.0
 <!-- edition: directory-insert changelog-links -->
