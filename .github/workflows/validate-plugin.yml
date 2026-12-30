@@ -97,7 +97,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       # The run plan in each skill is the source; the script in workflows/ is a
       # frozen copy. Shapes and prompts must match, and the hash stamp must be current.
@@ -181,7 +181,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       # Builds the directory edition (repo Where-2-Play/where-to-plai) from this
       # repo and checks it against the directory's file rules.
