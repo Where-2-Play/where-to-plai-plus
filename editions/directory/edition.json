@@ -4,6 +4,7 @@
     ".git/",
     "editions/",
     "tools/",
+    "tests/",
     "plugins/where-to-plai-plus/skills/worksheet-view/",
     "plugins/where-to-plai-plus/workflows/",
     "plugins/where-to-plai-plus/licenses/",

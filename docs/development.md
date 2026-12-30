@@ -52,6 +52,7 @@ where-to-plai-plus/
 │   └── README.md                     # plugin overview / voice reference
 ├── editions/directory/               # rules for the directory-edition export
 ├── tools/                            # export_directory_edition.py, freeze_workflows.py, check_workflow_sync.mjs
+├── tests/                            # test_render.py: functional tests of the worksheet-view renderer
 ├── docs/                             # deep-dive docs, incl. this file
 ├── CONTRIBUTING.md                   # feedback and contributions
 ├── SECURITY.md                       # reporting security issues
@@ -172,6 +173,8 @@ uv run tools/freeze_workflows.py --check
 # 7) the worksheet view renders the example data (Python 3.9+, nothing installed)
 R=plugins/where-to-plai-plus/skills/worksheet-view/renderer
 python3 "$R/render.py" "$R/wtp-data.example.json" /tmp/navigator && ls /tmp/navigator
+#    and passes its functional tests (standard library only)
+python3 -m unittest discover -s tests
 
 # 8) the directory edition builds and follows the directory's file rules
 uv run tools/export_directory_edition.py --check
@@ -190,7 +193,7 @@ CI also runs these checks:
 <!-- edition: full-only -->
 - **Workflow scripts parse** — the `node --check` above, for each `workflows/wf-*.js`.
 - **Workflow scripts match their run plans** — `tools/check_workflow_sync.mjs` compares each script's answer shapes and prompts with its run plan, and `tools/freeze_workflows.py --check` fails when a run plan changed after its script was frozen.
-- **Worksheet view renders** — runs `render.py` on `wtp-data.example.json` under Python 3.9 and 3.13 with nothing installed, and checks that all four pages, the stylesheets, the fonts and the assets come out.
+- **Worksheet view renders** — runs `render.py` on `wtp-data.example.json` under Python 3.9 and 3.13 with nothing installed, and checks that all four pages, the stylesheets, the fonts and the assets come out. It also runs `tests/test_render.py`, functional tests with artificial data: every map cell and stacked notes in one cell, every factor and overall level, the WS1 tree and its statuses, the WS3 columns, the dartboard rings, escaping and the Content Security Policy, odd or broken input, and the output-folder guard. `WTP_RENDER=<path/to/render.py>` points them at another renderer, for example an older one to see that they catch a bug.
 - **Directory edition builds and passes** — exports the directory edition (see [Two editions](#two-editions)), which checks the directory's file rules on it: every file in the plugin folder must be Markdown, text, JSON, YAML or a PNG/JPEG/GIF/WebP/ICO image, none may start with `#!`, and frontmatter values in skills and agents must be plain text, with any value holding a colon, `#`, bracket or quote in double quotes. Then it installs a pinned Claude Code CLI and runs `claude plugin validate --profile directory --strict` on the exported plugin, the local subset of the directory's own checks (no login needed). Raise the pinned `CLAUDE_CODE_VERSION` in the workflow now and then.
 - **Security** (separate workflows `codeql.yml`, `skillspector.yml`, `scorecard.yml`) — GitHub's CodeQL on the renderer and the workflow scripts, NVIDIA's SkillSpector (static scan, pinned version) on both editions, failing on any finding of medium or worse, and the OpenSSF Scorecard on `main`.
 - **Claude plugin validation** runs `claude plugin validate plugins/where-to-plai-plus --strict` on this plugin, without the directory profile, because the full edition ships scripts the directory doesn't accept from community plugins.
