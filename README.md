@@ -114,6 +114,7 @@ where-to-plai-plus/
 ├── editions/directory/     # what differs in the directory edition
 ├── .github/                # CI (validate-plugin.yml) and issue templates
 ├── .claude-plugin/         # marketplace manifest
+├── CODE_OF_CONDUCT.md      # Contributor Covenant 3.0
 ├── CONTRIBUTING.md         # feedback and contributions
 ├── SECURITY.md
 └── LICENSE                 # CC BY-NC-SA 4.0

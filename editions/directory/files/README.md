@@ -72,6 +72,7 @@ where-to-plai/
 ├── docs/                   # repository documentation (this map)
 ├── .github/                # CI (validate-plugin.yml) and issue templates
 ├── .claude-plugin/         # marketplace manifest
+├── CODE_OF_CONDUCT.md      # Contributor Covenant 3.0
 ├── CONTRIBUTING.md         # feedback and contributions
 ├── SECURITY.md
 └── LICENSE                 # CC BY-NC-SA 4.0
