@@ -24,6 +24,10 @@ the exact mapping):
 | `03_agile-focus.md` | `where-to-play/03_agile-focus.md` | Choose Primary/Backup/Growth, assess relatedness, set investment levels, fill the dartboard | 3 — Agile Focus Strategy |
 | `assumptions.md` | `where-to-play/assumptions.md` | Cross-cutting assumptions ledger and learning journey | cross-cutting |
 | `workspace-CLAUDE.md` | `CLAUDE.md` in the project root, next to `where-to-play/` | Ground rules that hold even when no Navigator skill is active: the team decides, answer off-topic questions briefly and steer back, synthetic interviews are not real evidence, keep it breathing. Never overwrites an existing `CLAUDE.md` — the guide asks and offers to append | — (workspace) |
+<!-- edition: full-only -->
+
+`workspace-CLAUDE-test-feedback.md` (full edition only) holds one more ground rule, which the guide appends to the project's `CLAUDE.md`: remarks on the plugin itself are noted, anonymised, in `where-to-play/test-feedback.txt`.
+<!-- /edition -->
 
 Three naming details worth noting: `workspace-CLAUDE.md` is stored under that name so it is not
 loaded as instructions inside the plugin repo, and lands as `CLAUDE.md`; `00_README.md` is copied

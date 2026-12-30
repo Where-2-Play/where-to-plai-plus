@@ -32,7 +32,7 @@ Where this session offers a built-in deep-research capability (Claude Code does)
 
 ### Tier 3 — WtP research run (factor-tuned, numbers cross-checked)
 <!-- edition: full-only -->
-**First check: is the `Workflow` tool available (Claude Code)?** If yes, run the bundled workflow instead of steps 1–4 below. It is the same run plan as a fixed script, with schema-checked answers:
+**First check: is the `Workflow` tool available (Claude Code)?** If yes, collect the inputs (step 2) and run the bundled workflow instead of steps 1, 3 and 4 below. It is the same run plan as a fixed script, with schema-checked answers:
 
 ```
 Workflow({

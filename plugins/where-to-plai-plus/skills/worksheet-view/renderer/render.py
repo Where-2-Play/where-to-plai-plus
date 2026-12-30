@@ -20,6 +20,11 @@ import pathlib
 import shutil
 import sys
 
+if sys.version_info < (3, 9):
+    sys.exit("render.py needs Python 3.9 or newer; this is Python %d.%d. "
+             "Install a newer Python (see the plugin README, Requirements) and run it again."
+             % sys.version_info[:2])
+
 # Don't leave .pyc files in the plugin folder.
 sys.dont_write_bytecode = True
 

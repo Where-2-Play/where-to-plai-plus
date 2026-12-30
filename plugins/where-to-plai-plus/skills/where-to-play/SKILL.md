@@ -26,6 +26,9 @@ Confirm a location, then create `where-to-play/` in the user's project. From `${
 - `00_README.md` → `where-to-play/README.md`; `01_opportunity-set.md`, `02_map-overview.md`, `03_agile-focus.md` and `assumptions.md` → `where-to-play/` under the same names.
 - Create an empty `where-to-play/02_attractiveness-map/` folder; the `attractiveness-map` skill later adds one file per opportunity from `02_attractiveness-map.md`.
 - `workspace-CLAUDE.md` → `CLAUDE.md` in the project root (next to `where-to-play/`), so the ground rules hold when no Navigator skill is active. If a `CLAUDE.md` already exists, never overwrite it — ask, and offer to append the template's content instead.
+<!-- edition: full-only -->
+- If the ground rules went into `CLAUDE.md`, append the line in `workspace-CLAUDE-test-feedback.md` to the end of their list; if the team declined the ground rules, ask once whether to add just this line. Either way, tell the team in one sentence that anything they say about the plugin itself is noted, anonymised, in `where-to-play/test-feedback.txt`, which they can forward to the authors, and that `/where-to-plai-plus:test-feedback interview` asks them a few questions at the end of a session.
+<!-- /edition -->
 
 These are **living documents**, revisited over time, not filled once.
 
@@ -43,6 +46,9 @@ Hand off to **`agile-focus`**: choose a Primary plus Backup and Growth options, 
 
 ### Phase 6 — Wrap up & set the breathing cadence
 Summarise what the team decided and what remains assumption (point at `where-to-play/assumptions.md`). The Navigator breathes: a constant companion, not a one-off snapshot. Agree a review cadence and fill in the next-review date in the **Breathing log** at the top of each worksheet; date every later update in its changelog so the team can always look back. *Helper to offer:* the **`revisit`** skill, when new evidence arrives or at the agreed cadence ("I can re-open the worksheets with what you've learned, keeping the earlier reasoning as history — want me to?"). Encourage the team to keep debating — "appreciate the process, not just the outcome" — but avoid paralysis by analysis.
+<!-- edition: full-only -->
+*Also worth offering here:* the filled worksheets as web pages in the look of the Where-to-Play web app, for example for a team or board meeting (`worksheet-view`).
+<!-- /edition -->
 
 ## Boundaries
 

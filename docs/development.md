@@ -157,7 +157,7 @@ find plugins -path '*/agents/*.md' -exec sh -c \
 ```
 
 <!-- edition: full-only -->
-The full edition adds checks for its scripts and for the export:
+The full edition adds checks for its scripts and for the export. These are maintainer tools in `tools/`, not part of the plugin: they need [uv](https://docs.astral.sh/uv/) (Python scripts with inline dependencies) and Node.js. Users of the plugin need neither; the only script the plugin itself runs is the worksheet view's `render.py`, with a plain Python 3.9 or newer.
 
 ```bash
 # 5) every workflow script — syntax check with node, wrapped in an async
@@ -185,12 +185,14 @@ CI also runs these checks:
 <!-- edition: directory-only
 - **Anthropic directory check** installs a pinned Claude Code CLI and runs `claude plugin validate plugins/where-to-plai --profile directory --strict`, the local subset of the directory's own checks (no login needed). Run it locally the same way before merging to `main`; raise the pinned `CLAUDE_CODE_VERSION` in the workflow now and then.
 - **Directory file policy** — every file in the plugin folder must be Markdown, text, JSON, YAML or a PNG/JPEG/GIF/WebP/ICO image, none may start with `#!`, and frontmatter values in skills and agents must be plain text, with any value holding a colon, `#`, bracket or quote in double quotes (the rules Anthropic's directory applies to community plugins). Run it locally with `python3 .github/scripts/check_directory_policy.py plugins/where-to-plai` (needs PyYAML).
+- **SkillSpector** (`skillspector.yml`) — NVIDIA's static scan of `plugins/where-to-plai` (pinned version, no LLM); fails on any finding of medium or worse.
 /edition -->
 <!-- edition: full-only -->
 - **Workflow scripts parse** — the `node --check` above, for each `workflows/wf-*.js`.
 - **Workflow scripts match their run plans** — `tools/check_workflow_sync.mjs` compares each script's answer shapes and prompts with its run plan, and `tools/freeze_workflows.py --check` fails when a run plan changed after its script was frozen.
 - **Worksheet view renders** — runs `render.py` on `wtp-data.example.json` under Python 3.9 and 3.13 with nothing installed, and checks that all four pages, the stylesheets, the fonts and the assets come out.
 - **Directory edition builds and passes** — exports the directory edition (see [Two editions](#two-editions)), which checks the directory's file rules on it: every file in the plugin folder must be Markdown, text, JSON, YAML or a PNG/JPEG/GIF/WebP/ICO image, none may start with `#!`, and frontmatter values in skills and agents must be plain text, with any value holding a colon, `#`, bracket or quote in double quotes. Then it installs a pinned Claude Code CLI and runs `claude plugin validate --profile directory --strict` on the exported plugin, the local subset of the directory's own checks (no login needed). Raise the pinned `CLAUDE_CODE_VERSION` in the workflow now and then.
+- **Security** (separate workflows `codeql.yml`, `skillspector.yml`, `scorecard.yml`) — GitHub's CodeQL on the renderer and the workflow scripts, NVIDIA's SkillSpector (static scan, pinned version) on both editions, failing on any finding of medium or worse, and the OpenSSF Scorecard on `main`.
 - **Claude plugin validation** runs `claude plugin validate plugins/where-to-plai-plus --strict` on this plugin, without the directory profile, because the full edition ships scripts the directory doesn't accept from community plugins.
 <!-- /edition -->
 - **Versions consistent** checks that `plugin.json` and `marketplace.json` carry the same version, that the CHANGELOG has a section for it, that both READMEs' status lines name it, and, on a `vX.Y.Z` tag, that the tag matches.
@@ -217,16 +219,17 @@ This repo is the **source** of both editions. The full edition is this repo itse
 
 The export follows `editions/directory/edition.json`:
 
-- **`exclude`** — paths only the full edition has (the worksheet view, `workflows/`, `licenses/`, `docs/workflows.md`, the edition tools).
+- **`exclude`** — paths only the full edition has (the worksheet view, `workflows/`, `licenses/`, the `test-feedback` skill and its `CLAUDE.md` line template, `docs/workflows.md`, the security workflows and Dependabot config, the edition tools).
 - **`replace`** — literal name replacements, in order, for paths and text (e.g. `where-to-plai-plus@where-to-play` → `where-to-plai@where-to-plai`).
 - **`overlay`** — files in `editions/directory/files/` that replace a file as a whole.
 
-Inside files, two kinds of block mark text that differs. Each marker sits on a line of its own:
+Inside files, three kinds of marker mark text that differs. Each marker sits on a line of its own:
 
 - `<!-- edition: full-only -->` … `<!-- /edition -->` — lines only the full edition has. The export drops them, markers included. In Python and YAML use `# edition: full-only` … `# /edition`, in JavaScript `// edition: full-only` … `// /edition`.
-- `<!-- edition: directory-only` … `/edition -->` — lines only the directory edition has, Markdown only. Here they are hidden in a comment; the export keeps them as they are, with no replacements, and drops the two marker lines. Write them with the directory edition's names. Only there may the full edition's repo be named, e.g. to point to it.
+- `<!-- edition: directory-only` … `/edition -->` — lines only the directory edition has, Markdown only and **only outside `plugins/`** (docs, READMEs). Here they are hidden in a comment; the export keeps them as they are, with no replacements, and drops the two marker lines. Write them with the directory edition's names. Only there may the full edition's repo be named, e.g. to point to it.
+- `<!-- edition: directory-insert NAME -->` — one line, for directory-only text **inside `plugins/`**. The export replaces it with `editions/directory/inserts/NAME.md`, as is; in the full edition it is an empty comment. Text hidden in a comment inside the plugin reads to scanners and to Claude like hidden instructions, so the export refuses directory-only blocks there.
 
-Keep directory-only blocks out of `SKILL.md` and agent files, because Claude reads comments too; write those so the directory edition only needs lines taken out. Never put a marker between table rows: it breaks the table. Use a separate small table, or swap the whole table.
+Write `SKILL.md` and agent files so the directory edition only needs lines taken out. Never put a marker between table rows: it breaks the table. Use a separate small table, or swap the whole table.
 
 Run it from the repo root:
 
@@ -238,4 +241,11 @@ Run it from the repo root:
 
 - **Commit style** — conventional-ish, imperative subject, with the **why** in the body (the git log is our decision record). Examples: `feat(skills): add revisit breathing-loop triggers`, `fix(agents): keep advisor-risk-inverter framing`, `docs: clarify local validation`.
 - **SemVer + CHANGELOG.** The plugin follows [Semantic Versioning](https://semver.org). If your change is user-visible, bump the `version` in **both** `.claude-plugin/marketplace.json` and `plugins/where-to-plai-plus/.claude-plugin/plugin.json` (they move together) and add an entry to `plugins/where-to-plai-plus/CHANGELOG.md` describing the change. Patch for fixes/wording, minor for new skills/agents/run plans, major only for breaking changes.
-- **Branches.** Work on `next`. `main` is tracked by Anthropic's plugin directory through a GitHub webhook, so every push to `main` is scanned as a new version. Merge `next` into `main` only for a release: bump the version, cut the CHANGELOG section, tag `vX.Y.Z`, create the GitHub release, and check that CI is green and the README's release badge shows the new version.
+- **Branches.** Work on `next`.
+<!-- edition: directory-only
+  `main` is tracked by Anthropic's plugin directory through a GitHub webhook, so every push to `main` is scanned as a new version.
+/edition -->
+<!-- edition: full-only -->
+  `main` is what the `where-to-play` marketplace serves, so users with auto-update get every push to `main`. The directory edition's repo `main` is tracked by Anthropic's plugin directory; export it and release it with the same version.
+<!-- /edition -->
+  Merge `next` into `main` only for a release: bump the version, cut the CHANGELOG section, tag `vX.Y.Z`, create the GitHub release, and check that CI is green and the README's release badge shows the new version.

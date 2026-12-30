@@ -10,7 +10,7 @@ Workflow({ name: "where-to-plai-plus:wf-<name>", args: { ... } })
 
 ## The run plan is the source
 
-Each script is a frozen copy of its skill's run plan (`skills/<skill>/references/run-plan.md`): the same steps, prompts, lenses and answer shapes, written as a fixed script so that runs are reproducible and every answer is schema-checked. The line `// run-plan: … sha256:…` after the `meta` block records which version of the run plan the script was frozen from. CI (`tools/freeze_workflows.py --check`) fails when a run plan changes and its script was not updated; after updating the script, stamp it with `uv run tools/freeze_workflows.py --stamp`.
+Each script is a frozen copy of its skill's run plan (`skills/<skill>/references/run-plan.md`): the same steps, prompts, lenses and answer shapes, written as a fixed script so that runs are reproducible and every answer is schema-checked. The line `// run-plan: … sha256:…` after the `meta` block records which version of the run plan the script was frozen from. For maintainers: CI (`tools/freeze_workflows.py --check` in the source repository) fails when a run plan changes and its script was not updated; after updating the script, stamp it with `uv run tools/freeze_workflows.py --stamp`. Users of the plugin need none of this.
 
 Change a prompt in the run plan first, then in the script, never only in the script.
 
