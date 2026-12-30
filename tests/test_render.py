@@ -689,6 +689,46 @@ class OutputFolderTests(unittest.TestCase):
         self.assertNotEqual(run_render(self.src, out).returncode, 0)
         self.assertEqual((out / "overview.html").read_text(encoding="utf-8"), "old")
 
+    def symlink(self, link, target, is_dir=False):
+        try:
+            link.symlink_to(target, target_is_directory=is_dir)
+        except OSError as e:  # e.g. Windows without the right to create links
+            self.skipTest("can't create symbolic links: %s" % e)
+
+    def test_links_in_the_output_folder_are_refused_and_not_followed(self):
+        victim = self.tmp / "victim.txt"
+        victim.write_text("keep", encoding="utf-8")
+        for i, name in enumerate([p + ".html" for p in PAGES] + [MARKER]):
+            for target in (victim, self.tmp / "missing.txt"):
+                with self.subTest(name=name, target=target.name):
+                    out = self.tmp / ("nav%d-%s" % (i, target.stem))
+                    out.mkdir()
+                    if name != MARKER:
+                        (out / MARKER).write_text("", encoding="utf-8")
+                    self.symlink(out / name, target)
+                    proc = run_render(self.src, out)
+                    self.assertNotEqual(proc.returncode, 0)
+                    self.assertIn("symbolic link", proc.stderr)
+                    self.assertEqual(victim.read_text(encoding="utf-8"), "keep")
+                    self.assertFalse((self.tmp / "missing.txt").exists())
+
+    def test_linked_folders_are_refused_and_left_alone(self):
+        theirs = self.tmp / "theirs"
+        theirs.mkdir()
+        (theirs / MARKER).write_text("keep", encoding="utf-8")
+        self.symlink(self.tmp / "linked-out", theirs, is_dir=True)
+        out = self.tmp / "nav"
+        out.mkdir()
+        (out / MARKER).write_text("", encoding="utf-8")
+        self.symlink(out / "css", theirs, is_dir=True)
+        for target in (self.tmp / "linked-out", out):
+            with self.subTest(target=target.name):
+                proc = run_render(self.src, target)
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn("symbolic link", proc.stderr)
+        self.assertEqual({p.name for p in theirs.iterdir()}, {MARKER})
+        self.assertEqual((theirs / MARKER).read_text(encoding="utf-8"), "keep")
+
     def test_a_file_as_output_is_refused(self):
         out = self.tmp / "navigator"
         out.write_text("a file", encoding="utf-8")

@@ -800,8 +800,13 @@ def prepare_out(out):
     file, or, from versions before the marker, all four pages and nothing else but
     the folders render.py copies).
     Refuse any other non-empty folder, so a wrong path can never delete the
-    project's own folders."""
+    project's own folders. Refuse symbolic links too: writing through one would
+    replace a file somewhere else (a shared project can carry such links)."""
     ours = {"overview.html", "ws1.html", "ws2.html", "ws3.html", MARKER} | {p.name for p in DIST.iterdir()}
+    for path in [out] + [out / name for name in sorted(ours)]:
+        if path.is_symlink():
+            sys.exit(f"render.py: {path} is a symbolic link, so nothing was written. "
+                     "Remove the link, or render into a new folder.")
     pages = {"overview.html", "ws1.html", "ws2.html", "ws3.html"}
     names = {p.name for p in out.iterdir()} if out.exists() else set()
     made_before = (out / MARKER).exists() or (pages <= names and names <= ours)

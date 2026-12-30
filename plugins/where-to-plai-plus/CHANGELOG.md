@@ -40,6 +40,7 @@ The full edition: the worksheet view and the bundled workflow scripts are back, 
 - Both editions are built from one repository and carry the same version numbers; the directory edition is generated from the full one.
 
 ### Fixed
+- Worksheet view: `render.py` refuses symbolic links in its output folder, so a link in a project from someone else can't make it overwrite a file elsewhere.
 - Worksheet view, Worksheet 2: each factor's bar now marks its level under the right label. Until now it sat one level too low ("High" showed under Mid).
 - Worksheet view, map: opportunities with the same Potential and Challenge no longer hide each other. They stack, and the top note shows how many there are and names all of them on hover.
 - Worksheet view: a factor or overall score that is missing or not one of the known levels leaves its bar empty instead of showing "Low"; odd values in `wtp-data.json` no longer stop the renderer, and invalid JSON, a missing file or a file given as output folder get a clear message. A functional test suite for the renderer now runs in CI.
