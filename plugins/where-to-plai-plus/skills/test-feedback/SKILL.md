@@ -38,6 +38,7 @@ If the user suspects a pattern ("is it always Mid?", "every challenge comes out 
 Offer it in one sentence when the user wraps up ("that's it for today", "thanks, bye"); run it on request. Draw it from this conversation and the workspace, not from memory of other sessions:
 
 - the steps and skills that ran, and how far the team got (worksheet and step);
+- the Claude model in use, and any switch of model during the session;
 - helpers offered, accepted and declined;
 - fallbacks the plugin took (for example a run plan instead of a bundled workflow, steps done one after another for lack of subagents);
 - where the user corrected the plugin: how often, and the gist of each (anonymised);
@@ -52,7 +53,7 @@ Ask the fixed questions in `references/interview-questions.md`, then 2–4 quest
 
 ## Writing an entry
 
-1. **Find or create the file.** If `where-to-play/test-feedback.txt` doesn't exist, create it from `assets/file-header.txt` and fill in the header fields: plugin name and version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` (write `unknown` if you can't read it), and `full edition` as the edition (this skill ships only there) and the surface you are running in (Claude Code in the terminal, an IDE, the desktop app or the browser; or the Claude app chat) if you know it. If there is no `where-to-play/` folder yet, create just that folder and put the file in it, so later notes and the workspace end up in the same place.
+1. **Find or create the file.** If `where-to-play/test-feedback.txt` doesn't exist, create it from `assets/file-header.txt` and fill in the header fields: plugin name and version from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json` (write `unknown` if you can't read it), and `full edition` as the edition (this skill ships only there) and the surface you are running in (Claude Code in the terminal, an IDE, the desktop app or the browser; or the Claude app chat) if you know it, and the Claude model you are running as (the model name you know yourself by; `unknown` if you don't know it). If there is no `where-to-play/` folder yet, create just that folder and put the file in it, so later notes and the workspace end up in the same place.
 2. **Number it.** Continue the numbering from the last entry in the file.
 3. **Fill the fields**, in English, plain text:
 
@@ -66,11 +67,13 @@ Suggestion: Ask for the colour as a separate question after the score.
 Source:    tester paraphrased
 Related:   #2
 Severity:  (not given)
+Model:     Claude Sonnet 5.6
 ```
 
    - **Where** is the most useful field: the skill (or agent), the worksheet and the step. Fill it from context; never leave it empty.
    - **Type** is one of: `method` (differs from the framework), `who-decides` (the plugin decided what the team should), `trust` (sources, evidence, synthetic vs real), `onboarding` (unclear what happens or why), `discoverability` (a helper the user didn't know about), `wording`, `bug`, `open-question`, `praise`.
    - **Source** says whose voice it is: `tester's words` (verbatim, only short and only if anonymous), `tester paraphrased`, or `Claude's own observation` (for example when you notice and admit your own mistake). Keep the two voices apart.
+   - **Model** is the Claude model you are running as, by the name you know yourself by, or `unknown`. Results can differ between models, so the authors compare entries by model; record it as a plain fact and don't comment on the choice or suggest another model. The plugin's helpers run on the same model as the session.
    - Leave *Suggestion*, *Related* and *Severity* as `(none)` / `(not given)` rather than inventing them.
 4. **Anonymise before writing** — read `references/anonymisation.md` and run its check against the workspace every time. This is the part that lets testers forward the file without thinking twice.
 5. **Append only.** Never rewrite or delete earlier entries; the user may edit the file themselves.

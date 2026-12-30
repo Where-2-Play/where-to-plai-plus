@@ -203,7 +203,7 @@ The research helpers read web pages that nobody controls, and a page can hide te
 Testing the plugin? Just say what you notice while you work: a step that got the method wrong, something confusing, a wish, or what worked well. The `test-feedback` skill notes it in `where-to-play/test-feedback.txt` and confirms in one line. At the end of a session, `/where-to-plai-plus:test-feedback report` adds a short summary of the session, and `/where-to-plai-plus:test-feedback interview` asks you a few questions, one at a time.
 
 - **Plain text**, so any editor opens it. You can read, change or delete anything in it.
-- **Anonymised before anything is written:** no names of people, your company, products or customers, no numbers from your research, no links and no worksheet content. Each note says where in the plugin it happened (skill, worksheet, step) and what happened.
+- **Anonymised before anything is written:** no names of people, your company, products or customers, no numbers from your research, no links and no worksheet content. Each note says where in the plugin it happened (skill, worksheet, step), what happened, and which Claude model was running, since results can differ between models.
 - **Nothing is sent.** When you're ready, email the file to **info@wheretoplay.co**.
 
 <!-- /edition -->

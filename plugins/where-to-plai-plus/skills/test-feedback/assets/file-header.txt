@@ -6,6 +6,7 @@ written while you work. This file is not part of your Navigator content.
 
 Plugin:  <name> <version> (full edition)
 Surface: <where Claude is running, if known>
+Model:   <the Claude model in use when the file was started, if known>
 Started: <date>
 
 What is in it: what the plugin did, what you said about it, and what
