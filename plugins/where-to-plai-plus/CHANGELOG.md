@@ -11,6 +11,13 @@ The full edition starts with 1.2.0. It shares its version numbers with the direc
 <!-- /edition -->
 ## [Unreleased]
 
+## [1.2.2] — 2027-01-02
+
+A changelog cleanup; the plugin itself is unchanged.
+
+### Changed
+- Changelog of the directory edition: older entries describe former files and commands in plain words.
+
 ## [1.2.1] — 2026-12-31
 
 The documentation now matches what the plugin does since 1.2.0, and its map starts where a newcomer should.
@@ -64,7 +71,8 @@ The full edition: the worksheet view and the bundled workflow scripts are back, 
 - [README.md](README.md) — plugin overview, installation, and usage.
 - [Documentation](../../docs/usage.md) — long-form usage, methodology, and architecture docs.
 
-[Unreleased]: https://github.com/Where-2-Play/where-to-plai-plus/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/Where-2-Play/where-to-plai-plus/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/Where-2-Play/where-to-plai-plus/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/Where-2-Play/where-to-plai-plus/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Where-2-Play/where-to-plai-plus/releases/tag/v1.2.0
 <!-- edition: directory-insert changelog-links -->
